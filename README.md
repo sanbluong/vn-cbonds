@@ -69,7 +69,7 @@ the pipeline builds private placements only.
 
 | File | What it holds | In this repository |
 |---|---|---|
-| [`output/dashboard.html`](output/dashboard.html) | The interactive dashboard | yes |
+| [Interactive dashboard](https://sanbluong.github.io/vn-cbonds/output/dashboard.html) | The corporate-bond market by quarter, sector and issuer; opens in the browser | yes, `output/dashboard.html` |
 | [`output/payment_summary.md`](output/payment_summary.md) | Credit-event rates by year, sector and issuer | yes |
 | `data/final/bond_master.csv` | One row per bond: issuer, group, sector, terms, balance, how it ended | built by the pipeline |
 | `data/final/terms_history.csv` | Every maturity date seen for a bond, which shows the extensions | built by the pipeline |
