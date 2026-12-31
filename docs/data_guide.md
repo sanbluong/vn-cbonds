@@ -58,6 +58,12 @@ hint: `H79CH2123002` was issued in 2021 and due in 2023. Such cases are flagged 
 
 ## 2. Definitions
 
+### Private placement and public offering
+
+- **Private placement**: sold to professional investors, not to the general public. Convertible bonds and bonds with warrants may
+  also be sold to strategic investors (Decree 200/2026/ND-CP, Article 9, which replaced Decree 153/2020/ND-CP in 2026).
+- **Public offering**: offered to the general public.
+
 ### Credit events
 
 | Event | What it is | Date used |

@@ -29,8 +29,7 @@ The data grow with every update. The dashboard and the payment summary each show
 
 ## Quick start
 
-You need Python 3.14 and Git. HNX and VSDC can be read without logging in, so there is no account,
-password or `.env` file to set up.
+You need Python 3.14 and Git. The commands are for the Windows Command Prompt.
 
 **1. Get the code**
 
@@ -43,24 +42,36 @@ cd vn-cbonds
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate            # Windows; on macOS or Linux: source .venv/bin/activate
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-The environment keeps this project's package versions apart from the rest of your computer. Activate it again in every new
-terminal. If PowerShell refuses to run the script, first run `Set-ExecutionPolicy -Scope Process RemoteSigned`; it applies to
-that window only.
+On macOS or Linux, the second command is `source .venv/bin/activate`.
 
-**3. Download the data from HNX**
+**3. Download the data from HNX, VSDC and VBMA**
+
+Private placements, from HNX. Keep this order: the date of `bond_list` becomes the date of the data.
 
 ```bash
 python run.py pull-hnx company_list
 python run.py pull-hnx news_list
-python run.py pull-hnx cbonds --full     # offering results, buybacks, conversions
-python run.py pull-hnx bond_list         # last: its date becomes the date of the data
+python run.py pull-hnx cbonds --full
+python run.py pull-hnx bond_list
 ```
 
-These commands send requests to the HNX website. Add `--dry` to see what would be downloaded without sending anything.
+Public offerings, from VSDC and VBMA:
+
+```bash
+python run.py pull-public vsdc
+python run.py pull-public vbma --since=2026-06
+python run.py import-vbma <file> --note="<where the file comes from>"
+```
+
+The first two download the VSDC list and the VBMA monthly reports from the month given. The third adds the VBMA history file, which
+is not included in this repository and has to be obtained from VBMA. Public offerings need all three; without that file, skip this
+block and the pipeline builds private placements only.
+
+The `pull` commands send requests to these websites. Add `--dry` to see what would be downloaded without sending anything.
 
 **4. Build the tables and the dashboard**
 
@@ -68,14 +79,17 @@ These commands send requests to the HNX website. Add `--dry` to see what would b
 python run.py rebuild
 ```
 
-The dashboard is written to `output/dashboard.html`. Your totals will differ from the ones in this repository, because HNX
-changes its lists every day.
+The dashboard is written to `output/dashboard.html`. Your totals will differ from the ones in this repository, because the sources
+change over time.
 
-**Later updates.** `python run.py update` downloads what is new, rebuilds, and shows what changed.
+**5. Update later**
 
-**Public offerings (optional).** They are added with `python run.py pull-public vsdc` and the VBMA history file
-(`python run.py import-vbma`). That file is not included in this repository and has to be obtained from VBMA. Without these two sources
-the pipeline builds private placements only.
+```bash
+python run.py update
+```
+
+This downloads what is new from HNX, VSDC and VBMA, rebuilds, and shows what changed. It asks before sending any request. VSDC and
+VBMA are included once their data has been added in step 3.
 
 ## Outputs
 
@@ -116,9 +130,8 @@ inputs have changed.
 
 ## Main definitions
 
-- **Private placement**: a bond sold to a limited group of investors, mainly professional ones. The data come from HNX.
+- **Private placement**: a bond sold to professional investors, not to the general public. The data come from HNX.
 - **Public offering**: a bond offered to the general public. The data come from VSDC and VBMA.
-- VSDC registers both kinds of bond. This project uses its records for public offerings only.
 - **Outstanding**: face value × the number of bonds not yet repaid, in VND. Bonds in other currencies are left out of the dashboard.
 - **Credit event**: one of three signs that an issuer has trouble paying: the maturity is **extended**, a payment is **late**, or the
   **payment method is changed** (for example, repaid with property instead of cash).
@@ -150,12 +163,12 @@ vn-cbonds/
 
 ## Tests and checks
 
-```bash
-python -m pytest tests          # automatic tests; they need no downloaded data
-python run.py selftest          # key results against the recorded ones
-python run.py verify-raw        # stored downloads against their hashes
-python tools/full_check.py      # everything above, plus a full rebuild
-```
+| Command | What it checks |
+|---|---|
+| `python -m pytest tests` | The code; needs no downloaded data |
+| `python run.py selftest` | Key results against the recorded ones |
+| `python run.py verify-raw` | Stored downloads against their hashes |
+| `python tools/full_check.py` | All of the above, plus a full rebuild |
 
 On every push, GitHub Actions runs the linter and the tests. After a new download, `selftest` lists the results that moved;
 `python run.py selftest --record` accepts them. The main indicators are computed twice, in Python
@@ -184,5 +197,5 @@ This is an independent project. It is not affiliated with these organisations an
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE); the data remain subject to the terms of their sources. Charts use
-[Chart.js](https://www.chartjs.org) (MIT).
+The code is under the [MIT licence](LICENSE); the data remain subject to the terms of HNX, VSDC and VBMA.
+Charts use [Chart.js](https://www.chartjs.org) (MIT).
