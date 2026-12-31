@@ -1,0 +1,5 @@
+kind,vsdc_code,vbma_row,note
+confirm_match,BAB123030,5613,Checked 2026-12-20: VSDC registration notice names BAB202203-07L; values differ between the sources and are kept as each source gives them
+confirm_match,BAB123031,5614,Checked 2026-12-20: VSDC registration notice names BAB202203-07C; values differ between the sources and are kept as each source gives them
+confirm_match,BAB123032,5615,Checked 2026-12-20: VSDC registration notice names BAB202203-08C; values differ between the sources and are kept as each source gives them
+confirm_match,LPB122012,5433,Checked 2026-12-20: VSDC registration notice names LPB7Y202201; values differ between the sources and are kept as each source gives them

@@ -1,0 +1,13 @@
+# python -m pip install -r requirements.txt
+# The versions the results were last checked with (Python 3.14, 2026-12-27). To change one: install it, run tools/full_check.py,
+# then write the new version here.
+pandas==3.0.3
+pyarrow==23.0.1             # the .parquet tables
+openpyxl==3.1.5             # the VBMA Excel file
+requests==2.34.2
+beautifulsoup4==4.15.0
+truststore==0.10.4
+python-dateutil==4.0.0
+holidays==0.110             # Vietnamese public holidays for pay_date_adj (needs python-dateutil >= 4)
+pymupdf==2.1                # text of the VBMA monthly reports
+pytest==9.0.3               # tests; also run by `python run.py update`

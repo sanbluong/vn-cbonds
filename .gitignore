@@ -1,0 +1,17 @@
+# downloads and rebuildable tables (python run.py pull-hnx, python run.py rebuild)
+/raw/
+/data/staging/
+/data/interim/
+/data/final/
+/data/_staging_backup*/
+/data/qa/*
+!/data/qa/expected_results.json
+
+# local record of the output hashes (tools/compare_outputs.py)
+/tools/baseline.json
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/

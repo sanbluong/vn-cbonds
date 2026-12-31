@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vietnam corporate bond market pulse</title>
+<meta name="description" content="An interactive dashboard of Vietnam's private corporate bond market built from HNX disclosures: outstanding, new issuance, early buybacks, maturities, initial coupons, tenors and credit events (extensions, late payments, payment-method changes) by sector and issuer. Pick a quarter or a year, compare qoq, ytd and yoy, and trace an issuer.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EF,#121316);--card:light-dark(#FCFBF8,#1C1D21);--ink:light-dark(#16181D,#ECEBE7);--mute:light-dark(#5A606A,#A0A4AB);
+--line:light-dark(rgba(22,24,29,.13),rgba(255,255,255,.11));--grid:light-dark(#E8E4DB,#2C2D31);--axis:light-dark(#C9C3B6,#45474C);
+--soft:light-dark(#EFECE5,#25262B);--acc:light-dark(#1D4ED8,#6F97F2);--accsoft:light-dark(#E3E9FB,#1A2647);
+--serif:"Source Serif 4","Source Serif Pro","Iowan Old Style","Palatino Linotype",Georgia,serif;
+--good:light-dark(#006C10,#53C556);--goodsoft:light-dark(#E7F4E9,#15301A);--bad:light-dark(#B42318,#F0837A);--badsoft:light-dark(#FBE7E5,#3A1F1D);
+--ext:#FBB315;--late:#DC3C3D}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.wrap{max-width:1400px;margin:0 auto;padding:16px 20px 40px}
+h1,h2,h3{font-weight:600;line-height:1.15;margin:0}
+h1,h2{font-family:var(--serif);letter-spacing:-.005em}h1{font-weight:600}h2{font-weight:600}
+h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.015em} h2{font-size:17px} h3{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.09em;margin:26px 0 10px;padding-top:10px;border-top:1px solid var(--ink)}
+header{padding-bottom:10px}
+.filters{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;margin-top:12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:4px;position:sticky;top:0;z-index:6}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}
+select,button{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;min-height:34px;padding:3px 9px}
+select:disabled{color:var(--mute)}
+button{cursor:pointer}button:hover{border-color:var(--mute)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--card);flex-wrap:wrap}
+.seg button{border:0;border-radius:0;min-height:32px;background:transparent;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--accsoft);color:var(--acc);font-weight:600}
+.reset{color:var(--acc);margin-left:auto}
+.pulse{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr);margin:14px 0;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+.take{padding:12px 16px;border-right:1px solid var(--line)}
+.take h2{font-size:16px;margin-bottom:4px}
+.take ol{margin:0;padding-left:18px}.take li{margin:3px 0}.take b{font-weight:600}
+.ind{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ind>div{padding:12px 14px;border-left:1px solid var(--line)}.ind>div:first-child{border-left:0}
+.lab{font-size:12px;color:var(--mute);display:flex;gap:4px;align-items:center}
+.val{font-size:22px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.spark{display:block;width:100%;height:26px;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--ink);border-radius:0 0 4px 4px;padding:12px 14px}
+.kpi .val{font-size:26px}
+.ds{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.d{font-size:11.5px;font-weight:600;border-radius:99px;padding:0 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.d i{font-style:normal;font-weight:400;opacity:.8}
+.up{color:var(--good);background:var(--goodsoft)}.dn{color:var(--bad);background:var(--badsoft)}.fl{color:var(--mute);background:var(--soft)}
+.note{font-size:12px;color:var(--mute);margin-top:3px}
+.tip{position:relative;display:inline-flex;flex:none}
+.tip button{min-height:20px;width:20px;padding:0;border-radius:99px;font-size:11px;color:var(--mute);line-height:1}
+.tip span{display:none;position:absolute;z-index:9;top:calc(100% + 4px);left:-8px;width:min(270px,calc(100vw - 24px));background:var(--ink);color:var(--card);font-size:12px;padding:8px 10px;border-radius:4px;line-height:1.4;font-weight:400}
+.tip:hover span,.tip:focus-within span{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px;position:relative}
+.c7{grid-column:span 7}.c5{grid-column:span 5}.c6{grid-column:span 6}.c12{grid-column:span 12}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:8px}
+.q{font-size:12.5px;color:var(--mute);margin-top:2px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.box{position:relative;height:300px}.box.s{height:260px}
+.empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--mute);background:var(--card);text-align:center;padding:20px}
+.isempty .empty{display:flex}
+.insight{font-size:12.5px;color:var(--mute);margin-top:6px}.insight b{color:var(--ink);font-weight:600}
+.chip{font-size:12px;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:1px 8px;min-height:26px;background:var(--accsoft)}
+.tvb{font-size:12px;min-height:26px;padding:1px 8px;color:var(--mute)}
+.tv{margin-top:8px;max-height:260px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left}
+td.nm{white-space:normal;min-width:150px;max-width:320px}
+.tight td.nm{min-width:96px}.tight th,.tight td{padding:5px 6px}
+th{font-weight:500;color:var(--mute);font-size:12px;position:sticky;top:0;background:var(--card)}
+thead th{font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+th button{border:0;background:none;padding:0;min-height:0;color:inherit;font:inherit}
+th[aria-sort] button::after{content:" ↕";opacity:.4}
+th[aria-sort=ascending] button::after{content:" ↑";opacity:1}th[aria-sort=descending] button::after{content:" ↓";opacity:1}
+tbody tr.total td{font-weight:600;border-top:1px solid var(--ink)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.heat td{padding:0;border:1px solid var(--card)}
+.heat td div{padding:5px 3px;text-align:center;font-size:12px;min-width:40px}
+.heat th{text-align:center}.heat th:first-child,.heat td:first-child{text-align:left;padding:5px 8px;border:0}
+.heat tr.dim td{opacity:.35}
+.scroll{overflow:auto}.scroll.tall{max-height:520px}.scroll.mid{max-height:300px}
+#tbl tbody tr{cursor:pointer}#tbl tbody tr:hover{background:var(--soft)}
+#tbl tbody tr[aria-selected=true]{background:var(--accsoft)}
+.pill{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;font-weight:600;border-radius:99px;padding:0 8px;border:1px solid var(--line)}
+.pill i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.tblbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+input[type=search]{font:inherit;font-size:14px;min-height:34px;border:1px solid var(--line);border-radius:4px;padding:3px 10px;background:var(--card);color:var(--ink);width:260px;max-width:100%}
+.filters button:disabled{opacity:.45;cursor:default}
+footer{margin-top:18px;font-size:12.5px;color:var(--mute)}
+details{margin-top:18px;font-size:13px;color:var(--mute)}summary{cursor:pointer;color:var(--acc)}
+details ul{padding-left:18px}#notes li.warn{color:var(--late)}
+#loading{padding:40px 0;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.more{margin-top:8px}
+.msg{margin:10px 0 0;padding:8px 12px;font-size:13px;border:1px solid var(--line);border-left:3px solid var(--ext);border-radius:4px;background:var(--card)}
+.failmsg{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--bad);background:var(--card);border-radius:4px}.card:has(>.failmsg:not([hidden])) .head{position:relative;z-index:1}
+@media(max-width:1150px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.pulse{grid-template-columns:1fr}.take{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:900px){.c7,.c5,.c6{grid-column:span 12}.ind{grid-template-columns:repeat(2,minmax(0,1fr))}.ind>div:nth-child(3){border-left:0}.ind>div{border-top:1px solid var(--line)}.filters{position:static}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:12px}}
+/* phones: filters in two columns, taller charts, the first column of the long tables stays in view */
+@media(max-width:600px){.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.filters select,.filters .seg,.reset{width:100%}.filters select{padding:3px 2px}.filters .seg button{flex:1}.reset{margin:0;grid-column:span 2}
+.box{height:340px}.box.s{height:290px}.tblbar label+input{width:100%}
+td.nm{min-width:120px}#tbl td:first-child,#evt td:first-child{position:sticky;left:-2px;background:var(--card);border-right:1px solid var(--line);max-width:150px}
+#tbl th:first-child,#evt th:first-child{left:-2px;z-index:1}#tbl tr[aria-selected=true] td:first-child{background:var(--accsoft)}}
+/* touch: targets a finger can hit; 16px text keeps iPhones from zooming into a field */
+@media(max-width:600px),(pointer:coarse){button,.seg button,select,input[type=search],summary,.chip,.tvb{min-height:44px}select,input[type=search]{font-size:16px}
+.tip button{min-height:24px;width:24px}th button{min-height:36px}summary{display:flex;align-items:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Vietnam corporate bonds: market pulse</h1>
+  <div class="filters" role="group" aria-label="Filters">
+    <label>View<span class="seg" id="f-gran"><button type="button" data-v="Q" aria-pressed="true">Quarterly</button><button type="button" data-v="Y" aria-pressed="false">Annual</button></span></label>
+    <label>Trend from<select id="f-from"></select></label>
+    <label>Period<select id="f-to"></select></label>
+    <label>Sector<select id="f-seg"></select></label>
+    <label>Credit record<select id="f-st">
+      <option value="all">All bonds</option><option value="clean">No credit event</option><option value="event">Had a credit event</option>
+    </select></label>
+    <label>Market<select id="f-mkt" disabled title="Public offerings are not in this page"><option value="private">Private placements</option></select></label>
+    <button type="button" class="reset" id="reset">Reset filters</button>
+  </div>
+</header>
+<p id="datanote" class="msg" hidden></p>
+<p id="linkmsg" class="msg" role="status" hidden>The issuer in this link is not in the current view.</p>
+<div id="loading" role="status">Loading market data…</div>
+<noscript><style>#loading{display:none}</style><p class="msg">This page needs JavaScript.</p></noscript>
+<section id="nototal" class="card" hidden><h2>No whole-market total for now</h2><p id="nototal-why"></p></section>
+<main id="app" hidden>
+<section class="pulse" aria-label="Executive pulse">
+  <div class="take"><h2 id="take-h">Executive pulse</h2><ol id="take" aria-live="polite"></ol></div>
+  <div class="ind" id="ind"></div>
+</section>
+<section class="kpis" id="kpis" aria-label="Key figures"></section>
+
+<h3>Market size and flows</h3>
+<div class="grid">
+  <section class="card c7" aria-labelledby="t-trend">
+    <div class="head"><div><h2 id="t-trend">Trend</h2><div class="q" id="q-trend"></div></div>
+      <div class="ctl"><span id="selchip"></span>
+      <span class="seg" id="metric" role="group" aria-label="Trend measure">
+        <button type="button" data-v="out" aria-pressed="true">Outstanding</button><button type="button" data-v="flows" aria-pressed="false">Flows</button><button type="button" data-v="issS" aria-pressed="false">Issuance by sector</button><button type="button" data-v="credit" aria-pressed="false">Credit events</button><button type="button" data-v="rate" aria-pressed="false">Initial coupon</button><button type="button" data-v="tenor" aria-pressed="false">Tenor mix</button>
+      </span><button type="button" class="tvb" data-tv="c-trend">Table</button></div></div>
+    <div class="box"><canvas id="c-trend" role="img"></canvas><div class="empty">No bonds match these filters.</div></div>
+    <div class="tv" id="tv-c-trend" hidden></div>
+  </section>
+  <section class="card c5" aria-labelledby="t-comp">
+    <div class="head"><div><h2 id="t-comp">Composition of outstanding</h2><div class="q" id="q-comp"></div></div>
+      <div class="ctl"><span class="seg" id="comp" role="group" aria-label="Composition by"><button type="button" data-v="sector" aria-pressed="true">Sector</button><button type="button" data-v="rate" aria-pressed="false">Rate type</button><button type="button" data-v="rem" aria-pressed="false">Remaining tenor</button><button type="button" data-v="status" aria-pressed="false">Status</button></span><button type="button" class="tvb" data-tv="c-comp">Table</button></div></div>
+    <div class="box"><canvas id="c-comp" role="img"></canvas><div class="empty">No bonds match these filters.</div></div>
+    <div class="insight" id="i-comp"></div><div class="tv" id="tv-c-comp" hidden></div>
+  </section>
+  <section class="card c7" aria-labelledby="t-chg">
+    <div class="head"><div><h2 id="t-chg">Change in outstanding</h2><div class="q" id="q-chg"></div></div>
+      <div class="ctl"><span class="seg" id="chg" role="group" aria-label="Change window"><button type="button" data-v="qoq" aria-pressed="true">QoQ</button><button type="button" data-v="ytd" aria-pressed="false">YTD</button></span><button type="button" class="tvb" data-tv="c-chg">Table</button></div></div>
+    <div class="box s"><canvas id="c-chg" role="img"></canvas><div class="empty">No bonds match these filters.</div></div>
+    <div class="tv" id="tv-c-chg" hidden></div>
+  </section>
+  <section class="card c5" aria-labelledby="t-var">
+    <div class="head"><div><h2 id="t-var">Change by sector</h2><div class="q" id="q-var"></div></div></div>
+    <div class="scroll mid" id="var"></div>
+  </section>
+</div>
+
+<h3>New issuance</h3>
+<div class="grid">
+  <section class="card c7" aria-labelledby="t-bub">
+    <div class="head"><div><h2 id="t-bub">Who issued, at what coupon and tenor</h2><div class="q" id="q-bub"></div></div><div class="ctl"><button type="button" class="tvb" data-tv="c-bub">Table</button></div></div>
+    <div class="box"><canvas id="c-bub" role="img"></canvas><div class="empty">No new issues with a known coupon in this period.</div></div>
+    <div class="insight" id="i-bub"></div><div class="tv" id="tv-c-bub" hidden></div>
+  </section>
+  <section class="card c5" aria-labelledby="t-coh">
+    <div class="head"><div><h2 id="t-coh">What became of each year's issues</h2><div class="q">Share of value issued in each year, by outcome as of <span class="asof"></span></div></div><div class="ctl"><button type="button" class="tvb" data-tv="c-coh">Table</button></div></div>
+    <div class="box"><canvas id="c-coh" role="img"></canvas><div class="empty">No issuance for these filters.</div></div>
+    <div class="insight" id="i-coh"></div><div class="tv" id="tv-c-coh" hidden></div>
+  </section>
+  <section class="card c12" aria-labelledby="t-heat">
+    <div class="head"><div><h2 id="t-heat">New issues by sector</h2><div class="q" id="q-heat"></div></div>
+      <span class="seg" id="heatm" role="group" aria-label="Measure"><button type="button" data-v="rate" aria-pressed="true">Avg initial coupon</button><button type="button" data-v="tenor" aria-pressed="false">Avg original tenor</button><button type="button" data-v="value" aria-pressed="false">Value issued</button></span></div>
+    <div class="scroll" id="heat"></div>
+  </section>
+</div>
+
+<h3>Maturities</h3>
+<div class="grid">
+  <section class="card c7" aria-labelledby="t-mat">
+    <div class="head"><div><h2 id="t-mat">Maturity wall</h2><div class="q">Principal due on today's outstanding, by status (no early buybacks or new extensions assumed)</div></div>
+      <div class="ctl"><span class="seg" id="wallg" role="group" aria-label="Wall by"><button type="button" data-v="Q" aria-pressed="true">Quarterly</button><button type="button" data-v="Y" aria-pressed="false">Annual</button></span><button type="button" class="tvb" data-tv="c-mat">Table</button></div></div>
+    <div class="box"><canvas id="c-mat" role="img"></canvas><div class="empty">No bonds match these filters.</div></div>
+    <div class="tv" id="tv-c-mat" hidden></div>
+  </section>
+  <section class="card c5" aria-labelledby="t-top">
+    <div class="head"><div><h2 id="t-top">Largest maturities, next 12 months</h2><div class="q" id="q-top"></div></div></div>
+    <div class="scroll" id="top"></div>
+    <div class="note">Under credit events includes bonds extended or rescheduled and not yet repaid, even if now paid on the new schedule. It is not the amount overdue.</div>
+  </section>
+</div>
+
+<h3>Credit events</h3>
+<div class="grid">
+  <section class="card c12" aria-label="Credit event kind" style="padding:10px 16px">
+    <div class="head" style="margin:0;align-items:center"><div class="q" id="q-ev" style="margin:0"></div>
+      <span class="seg" id="evk" role="group" aria-label="Kind of credit event"><button type="button" data-v="late" aria-pressed="true">Late payment</button><button type="button" data-v="ext" aria-pressed="false">Extension</button><button type="button" data-v="pay" aria-pressed="false">Payment-method change</button></span></div>
+  </section>
+  <section class="card c7" aria-labelledby="t-evn">
+    <div class="head"><div><h2 id="t-evn">New events by value</h2><div class="q" id="q-evn"></div></div><div class="ctl"><button type="button" class="tvb" data-tv="c-evn">Table</button></div></div>
+    <div class="box s"><canvas id="c-evn" role="img"></canvas><div class="empty">No events of this kind for these filters.</div></div>
+    <div class="tv" id="tv-c-evn" hidden></div>
+  </section>
+  <section class="card c5" aria-labelledby="t-ttm">
+    <div class="head"><div><h2 id="t-ttm">Trailing 12-month rate</h2><div class="q" id="q-ttm"></div></div><div class="ctl"><button type="button" class="tvb" data-tv="c-ttm">Table</button></div></div>
+    <div class="box s"><canvas id="c-ttm" role="img"></canvas><div class="empty">No bonds match these filters.</div></div>
+    <div class="tv" id="tv-c-ttm" hidden></div>
+  </section>
+  <section class="card c5" aria-labelledby="t-evb">
+    <div class="head"><div><h2 id="t-evb">Sectors: how widespread</h2><div class="q" id="q-evb"></div></div><div class="ctl"><button type="button" class="tvb" data-tv="c-evb">Table</button></div></div>
+    <div class="box"><canvas id="c-evb" role="img"></canvas><div class="empty">No events of this kind for these filters.</div></div>
+    <div class="tv" id="tv-c-evb" hidden></div>
+  </section>
+  <section class="card c7" aria-labelledby="t-evt">
+    <div class="head"><div><h2 id="t-evt">New this year</h2><div class="q" id="q-evt"></div></div></div>
+    <div class="scroll" style="max-height:300px" id="evt"></div>
+  </section>
+</div>
+
+<h3>Issuers</h3>
+<div class="grid">
+  <section class="card c12" aria-labelledby="t-tbl">
+    <div class="tblbar"><div><h2 id="t-tbl">Issuers</h2><div class="q" id="q-tbl">Click a row to trace that issuer on the trend chart</div></div>
+      <label class="sr" for="search">Search issuers</label><input type="search" id="search" placeholder="Search issuer, group or sector" maxlength="100"></div>
+    <div class="scroll tall"><table id="tbl" aria-describedby="q-tbl"><thead></thead><tbody></tbody></table></div>
+    <div class="note">Under credit events includes bonds extended or rescheduled and not yet repaid, even if now paid on the new schedule. It is not the amount overdue.</div><div class="note" id="tblnote"></div><button type="button" class="more" id="more" hidden>Show all</button>
+  </section>
+</div>
+<details>
+<summary>Method and data notes</summary>
+<ul id="notes"></ul>
+</details>
+</main>
+<footer><!-- author -->Sources: HNX (cbonds.hnx.vn), VSDC (vsdc.vn), VBMA (vbma.org.vn). <span id="src-dates"></span>. For information only, not investment advice.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(x,d=1)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const tn=bn=>nf(bn/1000,1);
+const bnf=bn=>nf(bn,0);
+const pct=(x,d=1)=>nf(x*100,d)+'%';
+// a token as a colour the canvas can read (light-dark() is resolved by the browser on an element, not in canvas)
+const probe=document.createElement('i');probe.style.display='none';document.documentElement.appendChild(probe);
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+// colours: validated categorical slots in fixed order (sector = entity, never rank); grey = not stated / other
+const SC=()=>dark()?['#5b8def','#e0834a','#2bae9a','#b8901c','#d9739f','#6faa48','#9483e6','#7c7a75']:['#1d4ed8','#c8692f','#0e8c7b','#b88a0e','#b9558a','#4f8a2b','#6e5bd0','#8e8b84'];   // last = Other activities
+const RC=()=>{const c=SC();return [c[0],c[1],c[2],GREY()]};
+const OC=()=>dark()?['#c9d6fa','#8aa6f0','#5b8def','#2c4fb8']:['#a9bef2','#6a8de6','#1d4ed8','#13328f'];   // ordered buckets
+const STC=()=>[dark()?'#2c4fb8':'#a9bef2','#fbb315','#dc3c3d','#f18a59'];   // performing, extended, late, payment-method change
+const GREY=()=>dark()?'#7c7a75':'#8e8b84';
+const KINDS={late:{l:'Late payment',st:2,n:'late payment',a:'a'},ext:{l:'Extension',st:1,n:'extension',a:'an'},pay:{l:'Payment-method change',st:3,n:'payment-method change',a:'a'}};
+const S0={g:'Q',f:0,t:0,seg:'all',st:'all',metric:'out',comp:'sector',heat:'rate',chg:'qoq',wall:'Q',evk:'late',sel:null,sort:'out',dir:-1,q:'',all:false};
+let S={...S0},D,NQ,LQ,NS,A,charts={};
+// market views: the whole market (id="pulse-data-all", the default when it has a total), private placements (HNX,
+// id="pulse-data") and public offerings ("-public"), same shape
+// (public and all only when the page has them; "all" may be {disabled, reason, asof_sources}: no total)
+const MK={all:{l:'Whole market',src:'HNX, VSDC, VBMA'},private:{l:'Private placements',src:'HNX'},public:{l:'Public offerings',src:'VSDC, VBMA'}};
+let DS={},MKT='private',DEF='private';   // DEF = the view a page opens with
+const SRC={hnx:'HNX',vsdc:'VSDC'};
+const NOTOTAL={different_months:'the two sources were read in different months'};
+// a date of the tables as dd-mm-yyyy; a month with no day as mm-yyyy; '' when there is none
+const dmy=iso=>String(iso||'').split('-').reverse().join('-');
+const dayTxt=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${d} ${MON[m-1]} ${y}`};
+const datesTxt=d=>Object.entries(d.asof_sources||{}).map(([k,v])=>`${SRC[k]} data as of ${dayTxt(v)}`).join('; ');
+// the whole market adds sources read on different days: which bonds the later days are known for
+function dateNote(d){
+  const a=d.asof_sources||{};
+  return !d.disabled&&a.hnx&&a.vsdc&&a.hnx!==a.vsdc?`${datesTxt(d)}. Changes between these dates are included for ${a.vsdc>a.hnx?'public offerings':'private placements'} only.`:'';
+}
+// show one market view with the choices of a link; a view with no total says why instead of its charts, and only the
+// Market filter stays usable
+function showMarket(k,link=new URLSearchParams()){
+  MKT=k;const d=DS[k],off=!!d.disabled;
+  $('#nototal').hidden=!off;$('#app').hidden=off;$('#src-dates').textContent=datesTxt(d);$('#f-mkt').value=k;
+  $('#datanote').textContent=dateNote(d);$('#datanote').hidden=!dateNote(d);$('#linkmsg').hidden=true;
+  document.querySelectorAll('.filters select,.filters button').forEach(e=>{if(e.id!=='f-mkt')e.disabled=off});
+  if(off){$('#nototal-why').textContent=`Private placements and public offerings are not added together because ${NOTOTAL[d.reason]||'their dates differ'} (${datesTxt(d)}). Each market is available on its own in the Market filter.`;saveLink();return}
+  useData(d);const known=readLink(link);periodOptions();syncCtl();prep();render();
+  $('#linkmsg').hidden=known;
+}
+function useData(d){
+  D=d;
+  document.querySelectorAll('.asof').forEach(e=>e.textContent=asofTxt());NQ=D.quarters.length;LQ=NQ-1;NS=D.sectors.length;
+  S0.t=LQ;S0.f=firstQ('Q');S={...S0};
+  $('#f-seg').innerHTML='<option value="all">All sectors</option>'+D.sectors.map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('');
+}
+// where the trend starts unless chosen: 4 quarters before the last one, or the year before the last one
+const firstQ=g=>Math.max(0,g==='Q'?LQ-4:ys(LQ)-4);
+function init(){
+  for(const k of Object.keys(MK)){const el=document.getElementById(k==='private'?'pulse-data':'pulse-data-'+k);if(el)DS[k]=JSON.parse(el.textContent)}
+  const mk=$('#f-mkt');mk.innerHTML=Object.keys(DS).map(k=>`<option value="${k}">${MK[k].l}</option>`).join('');
+  DEF=DS.all&&!DS.all.disabled?'all':'private';
+  mk.disabled=Object.keys(DS).length<2;mk.title=mk.disabled?'Public offerings are not in this page':'Which bonds the page shows';
+  useData(DS.private);
+  const chk=selfCheck();window.pulseSelfCheck=chk;
+  $('#loading').hidden=true;
+  bind();openLink();
+  if(!chk.ok){console.error('page self-check FAILED: '+chk.diffs.join('; '));$('#notes').closest('details').open=true}
+}
+function loadFailed(e){console.error(e);$('#app').hidden=true;$('#loading').hidden=false;$('#loading').textContent='The data could not be loaded. Please reload the page.'}
+Promise.resolve().then(init).catch(loadFailed);   // after the whole script has run
+
+// ---------- link: the choices are kept in the address after #, by name, so that a link still fits newer data
+const CHOICES={view:['g',['Q','Y']],credit:['st',['all','clean','event']],trend:['metric',['out','flows','issS','credit','rate','tenor']],
+  comp:['comp',['sector','rate','rem','status']],change:['chg',['qoq','ytd']],heat:['heat',['rate','tenor','value']],wall:['wall',['Q','Y']],
+  event:['evk',['late','ext','pay']],sort:['sort',['name','grp','sec','out','chg','n','cpn','ev','pill']]};
+const DIRS={asc:1,desc:-1},MAX_SEARCH=100;
+const quarterKey=q=>`${yr(q)}Q${q%4+1}`;
+const quarterOf=text=>{const m=/^(\d{4})Q([1-4])$/.exec(text||''),q=m?(+m[1]-2021)*4+ +m[2]-1:-1;return q>=0&&q<=LQ?q:null};
+// the choices that differ from the default, as the text after #; '' = the page as it opens
+function linkText(){
+  const p=new URLSearchParams();
+  if(!DS[MKT].disabled){
+    for(const [key,[k]] of Object.entries(CHOICES))if(S[k]!==S0[k])p.set(key,S[k]);
+    if(S.seg!=='all')p.set('sector',D.sectors[+S.seg]);
+    if(S.sel!=null)p.set('issuer',D.issuers[S.sel].n);
+    if(S.q)p.set('q',S.q);
+    if(S.dir!==S0.dir)p.set('dir',S.dir>0?'asc':'desc');
+    if(p.size||S.f!==S0.f||S.t!==S0.t){p.set('from',quarterKey(S.f));p.set('to',quarterKey(S.t))}
+  }
+  if(Object.keys(DS).length>1&&(p.size||MKT!==DEF))p.set('market',MKT);   // always named with other choices: the default can change
+  return p.toString();
+}
+// take the choices of a link into S; a value this view does not know is left at its default. -> false when the link
+// names an issuer that this view does not hold
+function readLink(p){
+  for(const [key,[k,allowed]] of Object.entries(CHOICES))if(allowed.includes(p.get(key)))S[k]=p.get(key);
+  S.f=quarterOf(p.get('from'))??S.f;S.t=quarterOf(p.get('to'))??S.t;S.f=Math.min(S.f,S.t);
+  if(S.g==='Y')wholeYears();
+  const seg=D.sectors.indexOf(p.get('sector'));if(seg>=0)S.seg=String(seg);
+  if(Object.hasOwn(DIRS,p.get('dir')))S.dir=DIRS[p.get('dir')];
+  S.q=(p.get('q')||'').trim().slice(0,MAX_SEARCH);
+  if(!p.get('issuer'))return true;
+  const sel=D.issuers.findIndex(I=>I.n===p.get('issuer')&&okI(I));if(sel>=0)S.sel=sel;
+  return sel>=0;
+}
+function openLink(){const p=new URLSearchParams(location.hash.slice(1)),k=p.get('market');showMarket(Object.hasOwn(DS,k)?k:DEF,p)}
+// replaceState: Back leaves the page instead of undoing one filter at a time
+function saveLink(){
+  const text=linkText();if(text===location.hash.slice(1))return;
+  try{history.replaceState(null,'',text?'#'+text:location.pathname+location.search)}
+  catch(e){console.warn('the address could not be updated',e)}   // Safari refuses after many changes in a short time
+}
+
+const yr=q=>2021+Math.floor(q/4);
+const part=q=>q===LQ?'*':'';
+const qLab=q=>`Q${q%4+1} ${yr(q)}`;
+const qShort=q=>`Q${q%4+1}'${String(yr(q)).slice(2)}${part(q)}`;
+const endLab=(q,g=S.g)=>g==='Q'?`End-${qLab(q)}${part(q)}`:`End-${yr(q)}${part(q)}`;
+const qOf=m=>(+m.slice(0,4)-2021)*4+Math.floor((+m.slice(5,7)-1)/3);
+const mIdx=m=>(+m.slice(0,4)-2021)*12+(+m.slice(5,7)-1);
+// the as-of date and months as text, from the data (no date written in this page)
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const asofTxt=(long=false)=>{const [,m,d]=D.asof.split('-').map(Number);return long?`${d} ${MONL[m-1]}`:dayTxt(D.asof)};
+const monTxt=i=>`${MON[i%12]} ${2021+Math.floor(i/12)}`;   // month index (mIdx) -> 'Dec 2026'
+function periodOptions(){
+  let o;
+  if(S.g==='Q')o=D.quarters.map((l,i)=>[i,endLab(i,'Q')]);
+  else{o=[];for(let y=0;y*4<=LQ;y++)o.push([Math.min(y*4+3,LQ),endLab(Math.min(y*4+3,LQ),'Y')])}
+  $('#f-to').innerHTML=o.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  $('#f-from').innerHTML=o.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+}
+
+// ---------- arrays (sector x quarter), rebuilt when the credit-record filter changes
+const mk=(n=NQ)=>Array.from({length:NS},()=>new Float64Array(n));
+const okE=e=>S.st==='all'||(S.st==='event'?e===1:e===0);
+function prep(){
+  A={};const K=D.cube_cols.slice(3);K.forEach(k=>A[k]=mk());
+  for(const r of D.cube){if(!okE(r[2]))continue;K.forEach((k,i)=>A[k][r[1]][r[0]]+=r[3+i])}
+  // lx: principal late at maturity on a bond HNX no longer lists, under events at its last outstanding (not in out)
+  for(const k of ['lx','nx','ox'])if(!A[k])A[k]=mk();   // nx, ox: bonds with no credit-event data (public), number and value
+  A.ev=mk();for(let s=0;s<NS;s++)for(let q=0;q<NQ;q++)A.ev[s][q]=A.ext[s][q]+A.late[s][q]+A.pay[s][q]+A.lx[s][q];
+  A.perf=mk();for(let s=0;s<NS;s++)for(let q=0;q<NQ;q++)A.perf[s][q]=A.out[s][q]-A.ext[s][q]-A.late[s][q]-A.pay[s][q];
+  A.open=new Float64Array(NS);A.openN=new Float64Array(NS);for(const r of D.open)if(okE(r[1])){A.open[r[0]]+=r[2];A.openN[r[0]]+=r[3]-(r[4]||0)}
+  A.C=[0,1].map(()=>[0,1,2,3].map(()=>mk()));for(const r of D.comp)if(okE(r[2]))A.C[r[3]][r[4]][r[1]][r[0]]+=r[5];
+  A.IV=[0,1,2,3].map(()=>mk());['rw','rv','tw','tv','nb','nt','nbx'].forEach(k=>A[k]=mk());
+  for(const r of D.iss){if(!okE(r[2]))continue;const [q,s,,tb,v,rw,rv,tw,tv,nb,nt,nx]=r;A.IV[tb][s][q]+=v;A.rw[s][q]+=rw;A.rv[s][q]+=rv;A.tw[s][q]+=tw;A.tv[s][q]+=tv;A.nb[s][q]+=nb;A.nt[s][q]+=nt;A.nbx[s][q]+=nx||0}
+  A.ivall=mk();for(let t=0;t<4;t++)for(let s=0;s<NS;s++)for(let q=0;q<NQ;q++)A.ivall[s][q]+=A.IV[t][s][q];
+  A.FUT=D.fut.filter(r=>okE(r[2]));
+  let mx=NQ;for(const f of A.FUT)mx=Math.max(mx,qOf(f[0])+1);
+  A.MX=mk(mx+1);for(let s=0;s<NS;s++)for(let q=0;q<NQ;q++)A.MX[s][q]=A.mat[s][q];
+  for(const f of A.FUT)A.MX[f[1]][qOf(f[0])]+=f[5];
+  A.EVB=S.st==='clean'?[]:D.events;
+}
+const SEL=()=>S.seg==='all'?[...Array(NS).keys()]:[+S.seg];
+const at=(k,q,ss=SEL())=>q<0||q>LQ?0:ss.reduce((a,s)=>a+A[k][s][q],0);
+const sum=(k,a,b,ss=SEL())=>{let t=0;for(const s of ss)for(let q=Math.max(a,0);q<=Math.min(b,LQ);q++)t+=A[k][s][q];return t};
+// stock at the end of quarter q; q = -1 is the opening stock of Jan 2021
+const stock=(q,ss=SEL(),k='out')=>q>=0?at(k,q,ss):(k==='out'?ss.reduce((a,s)=>a+A.open[s],0):0);
+const rate=(a,b,ss=SEL())=>{const v=sum('rv',a,b,ss);return v?sum('rw',a,b,ss)/v:null};
+const tenor=(a,b,ss=SEL())=>{const v=sum('tv',a,b,ss);return v?sum('tw',a,b,ss)/v:null};
+function periods(){
+  const out=[];
+  if(S.g==='Q')for(let q=S.f;q<=S.t;q++)out.push({l:qShort(q),a:q,b:q});
+  else for(let y=Math.floor(S.f/4);y<=Math.floor(S.t/4);y++){const a=y*4,b=Math.min(y*4+3,LQ);out.push({l:String(2021+y)+part(b),a,b})}
+  return out;
+}
+const toP=()=>S.g==='Q'?{a:S.t,b:S.t}:{a:Math.floor(S.t/4)*4,b:S.t};
+const ys=q=>Math.floor(q/4)*4;           // first quarter of q's year
+const wholeYears=()=>{S.t=Math.min(ys(S.t)+3,LQ);S.f=ys(S.f)};   // the annual view covers whole years
+// at the last quarter: the 12 months from the as-of month on (the same months as the table Largest maturities)
+const due12=(q,ss=SEL())=>{let t=0;if(q===LQ){const a=mIdx(D.last_month);for(const f of A.FUT){const m=mIdx(f[0]);if(m>=a&&m<=a+11&&ss.includes(f[1]))t+=f[5]}return t}
+  for(const s of ss)for(let i=q+1;i<=q+4&&i<A.MX[s].length;i++)t+=A.MX[s][i];return t};
+// flows of the last 4 quarters; windows before Q4 2021 start in Q1 2021 and are scaled to a year (x 4 / quarters)
+const ttm=(k,q,ss)=>sum(k,q-3,q,ss)*(q<3?4/(q+1):1);
+const avgOut=(q,ss=SEL())=>{let t=0,n=0;for(let i=Math.max(q-3,0);i<=q;i++){t+=stock(i,ss);n++}return t/n};
+const okI=I=>S.seg==='all'||I.s===+S.seg;
+const iVal=(I,q)=>q<0?0:S.st==='all'?I.o0[q]+I.o1[q]:S.st==='event'?I.o1[q]:I.o0[q];
+const top10=q=>{const tot=at('out',q);if(!tot)return 0;const v=D.issuers.filter(okI).map(I=>iVal(I,q)).sort((a,b)=>b-a).slice(0,10);return v.reduce((a,b)=>a+b,0)/tot};
+
+function badge(cur,prev,mode,tag){
+  if(prev==null||cur==null||(mode==='%'&&!prev))return `<span class="d fl">– <i>${tag}</i></span>`;
+  let x,t;
+  if(mode==='pp'){x=cur-prev;t=(x>=0?'+':'−')+nf(Math.abs(x)*100,2)+' pp'}
+  else if(mode==='bp'){x=cur-prev;t=(x>=0?'+':'−')+nf(Math.abs(x)*100,0)+' bp'}
+  else if(mode==='yr'){x=cur-prev;t=(x>=0?'+':'−')+nf(Math.abs(x),1)+' yr'}
+  else{x=cur/prev-1;t=(x>=0?'+':'−')+nf(Math.abs(x)*100,1)+'%'}
+  /* a rise is bad news for pp and bp; for yr (tenor) and % it is good */const bad=mode==='pp'||mode==='bp';const cls=Math.abs(x)<1e-9?'fl':(bad?(x>0?'dn':'up'):(x>0?'up':'dn'));
+  return `<span class="d ${cls}">${t} <i>${tag}</i></span>`;
+}
+function spark(vals,color){
+  const v=vals.map(x=>x??0),n=v.length;if(n<2)return '<svg class="spark" aria-hidden="true"></svg>';
+  const lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1;
+  const p=v.map((x,i)=>`${(i/(n-1)*100).toFixed(2)},${(24-(x-lo)/r*22).toFixed(2)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline points="${p}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function tip(t){return `<span class="tip"><button type="button" aria-label="How this is calculated">i</button><span role="tooltip">${t}</span></span>`}
+
+// ---------- render
+function render(){
+  const P=periods(),T=toP(),acc=css('--acc'),bad=STC()[2];
+  const b=T.b,Q=S.g==='Q';
+  // comparisons: balances qoq + ytd (quarterly) or yoy (annual); flows qoq + yoy (quarterly) or yoy (annual)
+  const bq=Q?b-1:T.a-1,by=Q?ys(b)-1:null;
+  const out=stock(b),ev=at('ev',b);
+  const fl=k=>sum(k,T.a,T.b),flP=(k,d)=>T.a-d<0?null:sum(k,T.a-d,T.b-d);
+  const iss=fl('iss'),buy=fl('buy');
+  const r=rate(T.a,T.b),tnr=tenor(T.a,T.b),nb=sum('nb',T.a,T.b),ntr=sum('nt',T.a,T.b);
+  const nIss=new Set(D.iss_by.filter(x=>x[0]>=T.a&&x[0]<=T.b&&okE(x[2])&&okI(D.issuers[x[1]])).map(x=>x[1])).size;
+  const empty=!out&&!iss&&!buy;
+  const pe=P.map(p=>p.b);
+  const fx=D.fx.map(f=>`${f.ccy} ${f.ccy==='KRW'?nf(f.bn,0):nf(f.bn,2)} bn`).join(' · ');
+  // same number as the last point of the chart "Trailing 12-month rate" (Late payment): a rate over the 4 quarters to b
+  const lt=ttmEv('late',b),ltF=q=>q>=0?ttmEv('late',q).r:null;
+  const ltB=(Q?badge(lt.r,ltF(b-1),'pp','qoq'):'')+badge(lt.r,ltF(Q?b-4:T.a-1),'pp','yoy');
+  const balB=(cur,f,mode)=>Q?badge(cur,bq>=-1?f(bq):null,mode,'qoq')+badge(cur,by>=-1&&ys(b)!==b?f(by):null,mode,'ytd'):badge(cur,bq>=-1?f(bq):null,mode,'yoy');
+  const floB=(cur,k)=>Q?badge(cur,flP(k,1),'%','qoq')+badge(cur,flP(k,4),'%','yoy'):badge(cur,T.a-4>=0?sum(k,T.a-4,T.a-1):null,'%','yoy');
+  const avgB=(cur,f,mode)=>Q?badge(cur,b-1>=0?f(b-1,b-1):null,mode,'qoq')+badge(cur,ys(b)-1>=0&&ys(b)!==b?f(ys(b)-1,ys(b)-1):null,mode,'ytd'):badge(cur,T.a-4>=0?f(T.a-4,T.a-1):null,mode,'yoy');
+  const rB=avgB(r,rate,'bp');
+  const cmp=Q?'qoq: vs the quarter before; ytd: vs the end of the previous year; yoy: vs the same quarter a year earlier.':'yoy: vs the year before.';
+  const K=[
+    [`Outstanding, ${endLab(b)}`,empty?'–':tn(out)+' tn',balB(out,q=>stock(q),'%'),spark(pe.map(q=>stock(q)),acc),`Face value × quantity HNX reports outstanding, summed over VND bonds at the period end. ${cmp}`,`Not in totals: ${fx}`],
+    ['New issuance in the period',empty?'–':tn(iss)+' tn',floB(iss,'iss'),spark(P.map(p=>sum('iss',p.a,p.b)),acc),`Face value issued in the period, each tranche in the month it was issued. New bonds = distinct bond codes whose first tranche falls in the period; tranches = issuance rounds. ${cmp}`,`${nb} new bonds (${ntr} tranches) from ${nIss} issuers`],
+    ['Early buybacks in the period',empty?'–':tn(buy)+' tn',floB(buy,'buy'),spark(P.map(p=>sum('buy',p.a,p.b)),acc),`Face value bought back before maturity (HNX buyback table) in the period. ${cmp}`,out?`${pct(buy/Math.max(stock(T.a-1),1))} of outstanding at the start`:''],
+    ['New late-payment rate, 12 months',lt.r==null||empty?'–':pct(lt.r,2),ltB,spark(P.map(p=>ltF(p.b)||0),bad),`Share of bonds that had their first late payment in the last 4 quarters. It is not the share of outstanding that is overdue. Calculated as those bonds divided by bonds at risk: outstanding at the start of the 4 quarters with no earlier late payment, plus bonds issued in them. Counted by number of bonds. The same rate as the chart "Trailing 12-month rate" under Credit events. Before Q4 2021 the window starts in Q1 2021. Deltas are in percentage points. Not shown when the Credit record filter is on: it picks bonds by the outcome this rate measures. ${cmp}`,lt.r==null?noRate():`${lt.n} of ${nf(lt.live,0)} bonds at risk, ${lt.iss} issuers`],
+    ['Avg initial coupon, new issues',r==null||empty?'–':nf(r,2)+'%',rB,spark(P.map(p=>rate(p.a,p.b)),acc),`Initial coupon HNX lists for each bond issued in the period (first coupon for floating and mixed rates), weighted by issued value; below it, the average original tenor, weighted the same way. The coupon after later resets is not used yet. A higher coupon shows red, a lower one green. ${cmp}`,tnr==null?'':`avg original tenor ${nf(tnr,1)} years`],
+  ];
+  $('#kpis').innerHTML=K.map(k=>`<div class="kpi"><div class="lab">${k[0]} ${tip(k[4])}</div><div class="val">${k[1]}</div><div class="ds">${empty?'':k[2]}</div>${k[3]}<div class="note">${esc(k[5])}</div>${k[6]?`<div class="ds">${k[6]}</div>`:''}</div>`).join('');
+
+  const d12=due12(b),refi=ttm('iss',b)?d12/ttm('iss',b):null;
+  const bbr=avgOut(b)?ttm('buy',b)/avgOut(b):null,t10=top10(b);
+  const I=[
+    ['Due next 12 months',tn(d12)+' tn',spark(pe.map(q=>due12(q)),acc),'Principal falling due in the 4 quarters after the period end: actual maturities where already past, scheduled maturities of today\'s outstanding after '+asofTxt()+'. For the latest period: '+monTxt(mIdx(D.last_month))+' to '+monTxt(mIdx(D.last_month)+11)+', the same months as the table Largest maturities.'],
+    ['Refinancing need',refi==null?'–':nf(refi,2)+'×',spark(pe.map(q=>{const x=ttm('iss',q);return x?due12(q)/x:0}),acc),'Next-12-month maturities divided by issuance over the last 4 quarters. Above 1× means maturities outpace the recent pace of new issuance. Before Q4 2021 the issuance window starts in Q1 2021 and is scaled to a year. The quarter marked * runs only to '+asofTxt()+' and is not scaled up.'],
+    ['Buyback rate, 12 months',bbr==null?'–':pct(bbr),spark(pe.map(q=>{const a=avgOut(q);return a?ttm('buy',q)/a:0}),acc),'Early buybacks over the last 4 quarters divided by average outstanding over the same quarters. Before Q4 2021 the window starts in Q1 2021 and the buybacks are scaled to a year. The quarter marked * runs only to '+asofTxt()+' and is not scaled up.'],
+    ['Top-10 issuer share',pct(t10),spark(pe.map(q=>top10(q)),acc),'Outstanding of the 10 largest issuers divided by total outstanding, within the filters. Issuers are legal entities: the companies of one group count separately.'],
+  ];
+  $('#ind').innerHTML=I.map(k=>`<div><div class="lab">${k[0]} ${tip(k[3])}</div><div class="val">${empty?'–':k[1]}</div>${k[2]}</div>`).join('');
+  takeaway({T,out,iss,buy,ev,d12,refi,empty});
+  drawPart(['c-trend'],()=>trend(P));drawPart(['c-comp'],()=>comp(P));drawPart(['c-chg','var'],()=>change(T));
+  drawPart(['c-bub'],()=>bubble(T));drawPart(['c-coh'],cohorts);drawPart(['heat'],()=>heat(P));
+  drawPart(['c-mat'],wall);drawPart(['top'],topDue);drawPart(['c-evn','c-ttm','c-evb','evt'],()=>evs(P,T));
+  drawPart(['tbl'],()=>table(T));drawPart([],notes);
+  saveLink();
+}
+// run one part of the page; when it fails, each card it fills (ids: an element in the card) says so and the rest goes on
+function drawPart(ids,f){
+  let failed=false;
+  try{f()}catch(e){console.error(e);failed=true}
+  for(const id of ids){
+    const card=document.getElementById(id).closest('.card');let msg=card.querySelector('.failmsg');
+    if(failed&&!msg){msg=document.createElement('p');msg.className='failmsg';msg.setAttribute('role','alert');msg.textContent='This chart could not be drawn.';card.append(msg)}
+    if(msg)msg.hidden=!failed;
+  }
+}
+
+function takeaway(o){
+  const L=$('#take');$('#take-h').textContent=`Executive pulse · ${endLab(o.T.b)}`;
+  if(o.empty){L.innerHTML='<li>No bonds match these filters. Pick another period or reset the filters.</li>';return}
+  const Q=S.g==='Q',st=Q?ys(o.T.b)-1:o.T.a-1,chg=o.out-stock(st),wl=Q?'since the end of last year':'over the year';
+  const ss=SEL(),by=ss.map(s=>({s,v:stock(o.T.b,[s])-stock(st,[s])})).sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)),lead=by[0];
+  const l1=`<b>Outstanding ${chg>=0?'rose':'fell'} ${stock(st)?pct(Math.abs(chg/stock(st))):''} ${wl} to ${tn(o.out)} tn</b>${ss.length>1?`; ${esc(D.sectors[lead.s].toLowerCase())} moved most (${lead.v>=0?'+':'−'}${tn(Math.abs(lead.v))} tn)`:''}.`;
+  const mat=sum('mat',o.T.a,o.T.b),outf=o.buy+mat;
+  const l2=`In the period, ${tn(o.iss)} tn was issued against ${tn(outf)} tn leaving the stock (${tn(o.buy)} tn early buybacks, ${tn(mat)} tn reaching maturity, paid or not).`;
+  const nw=['late','ext','pay'].map(k=>[k,newEv(k,o.T.a,o.T.b)]),nl=nw.filter(x=>x[1].n).map(([k,x])=>`${x.n} ${KINDS[k].n}${x.n>1?'s':''} (${tn(x.v)} tn)`);
+  const lx=at('lx',o.T.b),cov=o.out-at('ox',o.T.b),evTxt=!hasEv()?'':`; ${tn(o.ev-lx)} tn outstanding (${cov?pct((o.ev-lx)/cov):'–'}${at('ox',o.T.b)?' of private placements':''}) is under credit events${lx>=0.05?`, plus ${tn(lx)} tn past its maturity with no notice of full payment, which HNX no longer lists`:''}${nl.length?`, with new ${nl.join(', ')} this period`:', with no new events this period'}`;
+  const l3=`Watch ${tn(o.d12)} tn due in the next 12 months${o.refi!=null?` (${nf(o.refi,2)}× recent issuance)`:''}${evTxt}.`;
+  L.innerHTML=[l1,l2,l3].map(l=>`<li>${l}</li>`).join('');
+}
+
+// ---------- charts
+function base(type,data,opt={}){
+  const mute=css('--mute'),grid=css('--grid'),axis=css('--axis');
+  Chart.defaults.font.family='system-ui,-apple-system,"Segoe UI",sans-serif';Chart.defaults.font.size=12;Chart.defaults.color=mute;
+  return {type,data,options:Object.assign({responsive:true,maintainAspectRatio:false,animation:matchMedia('(prefers-reduced-motion: reduce)').matches?false:{duration:200},
+    interaction:{mode:'index',intersect:false},
+    datasets:{bar:{maxBarThickness:34,categoryPercentage:.72,barPercentage:.9,borderColor:css('--card'),borderWidth:{top:1,bottom:1,left:0,right:0}},line:{borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:0}},
+    plugins:{legend:{position:'top',align:'start',labels:{boxWidth:10,boxHeight:10,color:mute,padding:10}},
+      tooltip:{backgroundColor:css('--ink'),titleColor:css('--card'),bodyColor:css('--card'),footerColor:css('--card'),padding:8,cornerRadius:3,boxPadding:3}},
+    scales:{x:{grid:{display:false},border:{color:axis},ticks:{color:mute,maxRotation:0,autoSkip:true}},
+      y:{grid:{color:grid,drawTicks:false},border:{display:false},ticks:{color:mute,padding:6}}}},opt)};
+}
+function draw(id,cfg,emptyFlag,label){
+  if(charts[id])charts[id].destroy();
+  const cv=document.getElementById(id);cv.parentElement.classList.toggle('isempty',!!emptyFlag);
+  cv.setAttribute('aria-label',label||'');
+  charts[id]=new Chart(cv,cfg);
+  const tv=document.getElementById('tv-'+id);if(tv&&!tv.hidden)tableView(id);
+}
+const tickDec=(t,div)=>{const st=t&&t.length>1?Math.abs(t[1].value-t[0].value)/div:1;return !st||st>=1?0:Math.min(3,Math.ceil(-Math.log10(st)-1e-9))};
+const tnTick={callback:(v,i,t)=>nf(v/1000,tickDec(t,1000))};
+const pctTick={callback:v=>v+'%'};
+const bar=(label,data,color,stack,extra={})=>Object.assign({type:'bar',label,data,backgroundColor:color,stack,order:2},extra);
+const line=(label,data,color,extra={})=>Object.assign({type:'line',label,data,borderColor:color,backgroundColor:color,order:0,spanGaps:true},extra);
+function tableView(id){
+  const ch=charts[id],el=document.getElementById('tv-'+id);if(!ch){el.innerHTML='';return}
+  const ds=ch.data.datasets.filter((d,i)=>ch.isDatasetVisible(i));
+  const f=ch.$fmt||(v=>v==null?'–':nf(v,1));
+  if(ds.length&&ds[0].data.length&&typeof ds[0].data[0]==='object'&&ds[0].data[0]!==null&&!Array.isArray(ds[0].data[0])){
+    const rows=ds.flatMap(d=>d.data.map(p=>[p.n,d.label,p.x,p.y,p.v]));
+    el.innerHTML=`<table><thead><tr><th>Name</th><th class="l">Series</th><th>${esc(ch.$x||'x')}</th><th>${esc(ch.$y||'y')}</th><th>${esc(ch.$v||'size')}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="l">${esc(r[1])}</td><td>${nf(r[2],2)}</td><td>${nf(r[3],2)}</td><td>${nf(r[4],1)}</td></tr>`).join('')}</tbody></table>`;return}
+  el.innerHTML=`<table><thead><tr><th>Period</th>${ds.map(d=>`<th>${esc(d.label)}</th>`).join('')}</tr></thead><tbody>${ch.data.labels.map((l,i)=>`<tr><td>${esc(l)}</td>${ds.map(d=>{const v=d.data[i];return `<td>${Array.isArray(v)?f(v[1]-v[0]):f(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function trend(P){
+  const ss=SEL(),col=SC(),labels=P.map(p=>p.l),ink=css('--ink');
+  let ds=[],T,q='',y1={},fmt=v=>tn(v)+' tn',pctMode=false,foot=null;
+  const m=S.metric;
+  if(m==='out'){
+    ds=ss.map(s=>bar(D.sectors[s],P.map(p=>A.out[s][p.b]),col[s],'a'));
+    T=P.map(p=>stock(p.b));q='Outstanding at each period end, VND tn, by sector';y1={stacked:true,ticks:tnTick};
+    foot=i=>`Total ${tn(T[i])} tn`;
+  }else if(m==='flows'){
+    const iss=P.map(p=>sum('iss',p.a,p.b)),buy=P.map(p=>sum('buy',p.a,p.b)),mat=P.map(p=>sum('mat',p.a,p.b));
+    T=P.map((p,i)=>iss[i]-buy[i]-mat[i]);
+    ds=[bar('New issuance',iss,col[0],'f'),bar('Early buybacks',buy.map(x=>-x),col[1],'f'),bar('Maturities',mat.map(x=>-x),col[2],'f'),
+        line('Net change',T,ink,{pointRadius:3,pointBackgroundColor:ink,pointBorderColor:css('--card'),pointBorderWidth:2})];
+    q='New issuance (up) against early buybacks and maturities (down), VND tn per period; line = net';y1={stacked:true,ticks:tnTick};
+    fmt=v=>(v<0?'−':'')+tn(Math.abs(v))+' tn';
+  }else if(m==='issS'){
+    ds=ss.map(s=>bar(D.sectors[s],P.map(p=>sum('iss',p.a,p.b,[s])),col[s],'a'));
+    T=P.map(p=>sum('iss',p.a,p.b));q='New issuance per period, VND tn, by sector of the bond';y1={stacked:true,ticks:tnTick};
+    foot=i=>`Total ${tn(T[i])} tn`;
+  }else if(m==='credit'){
+    const c=STC();ds=['ext','late','pay'].map((k,j)=>bar(KINDS[k].l,P.map(p=>at(k,p.b)+(k==='late'?at('lx',p.b):0)),c[j+1],'a'));
+    T=P.map(p=>at('ev',p.b));q='Outstanding under credit events at each period end, VND tn, by the worst state. For a late payment, the value is the bond\'s outstanding principal when the late payment occurred, not the amount overdue';y1={stacked:true,ticks:tnTick};
+    foot=i=>{const b=P[i].b,o=stock(b)-at('ox',b),x=at('lx',b);return `Total ${tn(T[i])} tn: ${tn(T[i]-x)} tn outstanding (${o?pct((T[i]-x)/o):'–'}${at('ox',b)?' of private placements':' of outstanding'})`+(x>=0.05?` + ${tn(x)} tn past maturity, no longer listed by HNX`:'')};
+  }else if(m==='rate'){
+    const vis=new Set([0,1]);
+    ds=ss.map(s=>line(D.sectors[s],P.map(p=>rate(p.a,p.b,[s])),col[s],{hidden:ss.length>2&&!vis.has(s),pointRadius:2}));
+    T=P.map(p=>rate(p.a,p.b,ss));
+    if(ss.length>1)ds.unshift(line('All selected',T,ink,{borderWidth:2.5,pointRadius:2}));
+    q='Average initial coupon of bonds issued in each period, weighted by issued value, %/yr (click the legend to add sectors)';
+    fmt=v=>nf(v,2)+'%';y1={ticks:pctTick};
+  }else{
+    const c=OC();pctMode=true;
+    const tot=P.map(p=>{let t=0;for(let k=0;k<4;k++)t+=ss.reduce((a,s)=>a+[...A.IV[k][s]].slice(p.a,p.b+1).reduce((x,y)=>x+y,0),0);return t});
+    ds=D.tenors.map((l,k)=>bar(l,P.map((p,i)=>{const v=ss.reduce((a,s)=>a+[...A.IV[k][s]].slice(p.a,p.b+1).reduce((x,y)=>x+y,0),0);return tot[i]?v/tot[i]*100:0}),c[k],'a'));
+    T=tot;q='Original tenor of new issues, share of value issued in each period';y1={stacked:true,max:100,ticks:pctTick};
+    fmt=v=>nf(v,1)+'%';foot=i=>`Issued ${tn(tot[i])} tn`;
+  }
+  let g=S.sel!=null?D.issuers[S.sel]:null;
+  if(g&&(m==='out'||m==='credit'))ds.push(line(short(g.n),P.map(p=>m==='out'?iVal(g,p.b):g.ev[p.b]),css('--ink'),{borderDash:[5,3],pointRadius:3,pointBackgroundColor:css('--card'),stack:'g'}));
+  $('#q-trend').textContent=q;
+  const cfg=base('bar',{labels,datasets:ds});
+  cfg.options.scales.y=Object.assign(cfg.options.scales.y,y1);cfg.options.scales.x.stacked=true;
+  cfg.options.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${c.raw==null?'–':(/buybacks|Maturities/.test(c.dataset.label)?fmt(-c.raw):fmt(c.raw))}`,footer:foot?cs=>foot(cs[0].dataIndex):undefined};
+  const chart={};draw('c-trend',cfg,T.every(v=>!v),`${q}. Latest ${P.length?P[P.length-1].l:''}: ${T.length&&T[T.length-1]!=null?fmt(T[T.length-1]):'no data'}.`);
+  charts['c-trend'].$fmt=fmt;
+  $('#selchip').innerHTML=g?`<button type="button" class="chip" id="clearsel" aria-label="Clear issuer">${esc(short(g.n))} ✕</button>`:'';
+  if(g)$('#clearsel').onclick=()=>{S.sel=null;render()};
+}
+function comp(P){
+  const ss=SEL(),mode=S.comp;let names,colors,val;
+  if(mode==='sector'){names=ss.map(s=>D.sectors[s]);colors=ss.map(s=>SC()[s]);val=(j,q)=>A.out[ss[j]][q]}
+  else if(mode==='status'){names=D.status;colors=STC();const K=['perf','ext','late','pay'];val=(j,q)=>at(K[j],q,ss)}
+  else{const d=mode==='rate'?0:1;names=d?D.remaining:D.rates;colors=d?OC():RC();val=(j,q)=>ss.reduce((a,s)=>a+A.C[d][j][s][q],0)}
+  const tot=P.map(p=>names.reduce((a,_,j)=>a+val(j,p.b),0));
+  const share=(j,i)=>tot[i]?val(j,P[i].b)/tot[i]*100:0;
+  const ds=names.map((n,j)=>bar(n,P.map((p,i)=>share(j,i)),colors[j],'a'));
+  $('#q-comp').textContent=`Share of outstanding at each period end, by ${mode==='rem'?'remaining tenor':mode==='rate'?'rate type':mode}`;
+  const cfg=base('bar',{labels:P.map(p=>p.l),datasets:ds});
+  cfg.options.scales.x.stacked=true;cfg.options.scales.y=Object.assign(cfg.options.scales.y,{stacked:true,max:100,ticks:pctTick});
+  cfg.options.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${nf(c.raw,1)}% (${tn(val(c.datasetIndex,P[c.dataIndex].b))} tn)`,footer:cs=>`Total ${tn(tot[cs[0].dataIndex])} tn`};
+  draw('c-comp',cfg,tot.every(v=>!v),'Composition of outstanding');charts['c-comp'].$fmt=v=>nf(v,1)+'%';
+  if(P.length>1){
+    const ch=names.map((n,j)=>({n,d:share(j,P.length-1)-share(j,0)})).sort((a,b)=>b.d-a.d);
+    const up=ch[0],dn=ch[ch.length-1];
+    $('#i-comp').innerHTML=`From ${P[0].l} to ${P[P.length-1].l}: <b>${esc(up.n)}</b> gained most share (${up.d>=0?'+':'−'}${nf(Math.abs(up.d),1)} pp)${dn.d<0?`, <b>${esc(dn.n)}</b> lost most (−${nf(-dn.d,1)} pp)`:''}.`;
+  }else $('#i-comp').textContent='';
+}
+function change(T){
+  const Q=S.g==='Q';$('#chg').hidden=!Q;
+  const w=Q?S.chg:'yoy',b=T.b,a=w==='qoq'?b:Q?ys(b):T.a,st=a-1,ss=SEL();
+  const s0=stock(st),iss=sum('iss',a,b),buy=sum('buy',a,b),mat=sum('mat',a,b),gap=sum('gap',a,b),en=stock(b);
+  const lab0=st<0?'End-2020':endLab(st,w==='qoq'?'Q':'Y');
+  $('#q-chg').textContent=`${lab0} to ${endLab(b)}, VND tn (${w})`;
+  const steps=[['Start',0,s0,'t'],['Issued',s0,s0+iss,'u'],['Bought back',s0+iss,s0+iss-buy,'d'],['Matured',s0+iss-buy,s0+iss-buy-mat,'d'],['End',0,en,'t']];
+  const c=SC(),col={t:GREY(),u:c[0],d:c[1]};
+  const cfg=base('bar',{labels:steps.map(x=>x[0]),datasets:[{label:'VND tn',data:steps.map(x=>[x[1],x[2]]),backgroundColor:steps.map(x=>col[x[3]]),borderSkipped:false,borderRadius:3,maxBarThickness:56}]});
+  const lo=Math.min(...steps.map(x=>Math.min(x[1],x[2])).filter((v,i)=>steps[i][3]!=='t')),hi=Math.max(...steps.map(x=>Math.max(x[1],x[2])));
+  cfg.options.scales.y=Object.assign(cfg.options.scales.y,{min:Math.max(0,Math.floor((lo-(hi-lo)*.6)/10000)*10000),ticks:tnTick});
+  cfg.options.plugins.legend.display=false;
+  cfg.options.plugins.tooltip.callbacks={label:c=>{const [x0,x1]=c.raw,t=steps[c.dataIndex][3];return t==='t'?`${tn(x1)} tn`:`${x1>=x0?'+':'−'}${tn(Math.abs(x1-x0))} tn`},footer:cs=>cs[0].dataIndex===steps.length-1&&Math.abs(gap)>=0.05?`End is HNX's reported outstanding; it differs from the steps by ${tn(Math.abs(gap))} tn where HNX tables disagree`:''};
+  cfg.plugins=[{id:'wl',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.fillStyle=css('--ink');x.font='12px system-ui,sans-serif';x.textAlign='center';
+    ch.getDatasetMeta(0).data.forEach((el,i)=>{const [x0,x1]=steps[i].slice(1,3),t=steps[i][3];const txt=t==='t'?tn(x1):(x1>=x0?'+':'−')+tn(Math.abs(x1-x0));x.fillText(txt,el.x,Math.min(el.y,el.base)-5)});x.restore()}}];
+  cfg.options.layout={padding:{top:18}};
+  draw('c-chg',cfg,!s0&&!en,`Change in outstanding ${w}: start ${tn(s0)}, issued ${tn(iss)}, bought back ${tn(buy)}, matured ${tn(mat)}, end ${tn(en)} tn`);
+  charts['c-chg'].$fmt=v=>tn(v);
+  const r=s=>{const st0=stock(st,s),e=stock(b,s);return {st:st0,iss:sum('iss',a,b,s),buy:sum('buy',a,b,s),mat:sum('mat',a,b,s),en:e,d:e-st0}};
+  const rows=ss.map(s=>({l:D.sectors[s],...r([s])})).filter(x=>x.st||x.en).sort((x,y)=>y.en-x.en);if(ss.length>1)rows.push({l:'Total',tot:1,...r(ss)});
+  $('#q-var').textContent=`${lab0} to ${endLab(b)}, VND tn`;
+  $('#var').innerHTML=`<table><thead><tr><th>Sector</th><th>Start</th><th>Issued</th><th>Bought back</th><th>Matured</th><th>End</th><th>Change</th></tr></thead><tbody>${rows.map(x=>`<tr class="${x.tot?'total':''}"><td>${esc(x.l)}</td><td>${tn(x.st)}</td><td>${tn(x.iss)}</td><td>${tn(x.buy)}</td><td>${tn(x.mat)}</td><td>${tn(x.en)}</td><td class="${x.d>0?'pos':x.d<0?'neg':''}">${x.st?(x.d>=0?'+':'−')+nf(Math.abs(x.d/x.st*100),1)+'%':'–'}</td></tr>`).join('')}</tbody></table>`;
+}
+function bubble(T){
+  const agg=new Map();
+  for(const r of D.iss_by){const [q,i,e,v,rw,rv,tw,tv,nb]=r;if(q<T.a||q>T.b||!okE(e))continue;const I=D.issuers[i];if(!okI(I))continue;
+    const o=agg.get(i)||{v:0,rw:0,rv:0,tw:0,tv:0,nb:0};o.v+=v;o.rw+=rw;o.rv+=rv;o.tw+=tw;o.tv+=tv;o.nb+=nb;agg.set(i,o)}
+  const pts=[...agg].filter(([,o])=>o.rv>0&&o.tv>0).map(([i,o])=>({i,n:short(D.issuers[i].n),full:D.issuers[i].n,g:D.issuers[i].g,s:D.issuers[i].s,x:o.tw/o.tv,y:o.rw/o.rv,v:o.v,nb:o.nb}));
+  const mx=Math.max(1,...pts.map(p=>p.v));pts.forEach(p=>p.r=Math.max(4,Math.sqrt(p.v/mx)*26));
+  const c=SC(),grp=[['Banks',p=>p.s===0,c[0]],['Real estate',p=>p.s===1,c[1]],['Other sectors',p=>p.s>1,GREY()]];
+  const ds=grp.map(([l,f,col])=>({label:l,data:pts.filter(f).sort((a,b)=>b.v-a.v),backgroundColor:col+'CC',borderColor:css('--card'),borderWidth:2,hoverBorderColor:css('--ink'),clip:false}));
+  const cfg=base('bubble',{datasets:ds});
+  cfg.options.interaction={mode:'nearest',intersect:true};
+  cfg.options.scales.x=Object.assign(cfg.options.scales.x,{type:'linear',grid:{color:css('--grid')},title:{display:true,text:'Original tenor, years',color:css('--mute')},ticks:{color:css('--mute')}});
+  cfg.options.scales.y=Object.assign(cfg.options.scales.y,{title:{display:true,text:'Initial coupon, %/yr',color:css('--mute')},ticks:pctTick});
+  cfg.options.plugins.tooltip.callbacks={title:cs=>cs[0].raw.full,label:c=>{const p=c.raw;return [`${D.sectors[p.s]}${p.g?' · group '+p.g:''}`,`Issued ${bnf(p.v)} bn in ${p.nb} bond${p.nb>1?'s':''}`,`Coupon ${nf(p.y,2)}% · tenor ${nf(p.x,1)} years`]}};
+  const top=[...pts].sort((a,b)=>b.v-a.v).slice(0,4);
+  cfg.plugins=[{id:'bl',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.fillStyle=css('--ink');x.font='11.5px system-ui,sans-serif';
+    ch.data.datasets.forEach((d,di)=>ch.getDatasetMeta(di).data.forEach((el,j)=>{const p=d.data[j];if(!top.includes(p)||!ch.isDatasetVisible(di))return;const l=p.n.length>22?p.n.slice(0,21)+'…':p.n,w=x.measureText(l).width,right=el.x+p.r+3;x.fillText(l,right+w>ch.width?el.x-p.r-3-w:right,el.y+4)}));x.restore()}}];
+  $('#q-bub').textContent=`Each bubble is an issuer's new issues in ${S.g==='Q'?qLab(T.b):yr(T.b)}${part(T.b)}: tenor and coupon weighted by value; size = value issued`;
+  draw('c-bub',cfg,!pts.length,'New issues by issuer: tenor, coupon and value');
+  Object.assign(charts['c-bub'],{$x:'Tenor, years',$y:'Coupon, %',$v:'Issued, bn'});
+  const tot=pts.reduce((a,p)=>a+p.v,0),bk=pts.filter(p=>p.s===0).reduce((a,p)=>a+p.v,0),re=pts.filter(p=>p.s===1);
+  const rr=re.reduce((a,p)=>a+p.y*p.v,0)/Math.max(re.reduce((a,p)=>a+p.v,0),1e-9),br=pts.filter(p=>p.s===0).reduce((a,p)=>a+p.y*p.v,0)/Math.max(bk,1e-9);
+  $('#i-bub').innerHTML=pts.length?`${pts.length} issuers. Banks issued <b>${tot?pct(bk/tot,0):'–'}</b> of the value${bk?` at ${nf(br,2)}%`:''}${re.length?`; real estate paid <b>${nf(rr,2)}%</b>`:''}.`:'';
+}
+function cohorts(){
+  const ss=SEL(),Y={};
+  for(const r of D.cohorts){const [y,s,e,iss,mat,buy,out,gap]=r;if(!ss.includes(s)||!okE(e))continue;const o=Y[y]=Y[y]||[0,0,0,0,0,0,0];
+    if(e){o[3]+=iss}else{o[0]+=mat;o[1]+=buy;o[2]+=out;o[4]+=Math.max(gap,0)}o[5]+=iss}
+  for(const y in Y){const o=Y[y];o[6]=o[0]+o[1]+o[2]+o[3]}   // value with a known outcome: the shares' base, so the unexplained remainder is not shown
+  const ys_=Object.keys(Y).sort(),c=SC();
+  const names=['Reached maturity','Bought back early','Still outstanding','Had a credit event'];
+  const cols=[c[2],c[0],OC()[0],STC()[2]];
+  const ds=names.map((n,j)=>bar(n,ys_.map(y=>Y[y][6]?Y[y][j]/Y[y][6]*100:0),cols[j],'a'));
+  const cfg=base('bar',{labels:ys_.map(y=>y+(y==='2026'?'*':'')),datasets:ds});
+  cfg.options.scales.x.stacked=true;cfg.options.scales.y=Object.assign(cfg.options.scales.y,{stacked:true,max:100,ticks:pctTick});
+  cfg.options.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${nf(c.raw,1)}% (${tn(Y[ys_[c.dataIndex]][c.datasetIndex])} tn)`,footer:cs=>{const o=Y[ys_[cs[0].dataIndex]];return `Issued ${tn(o[5])} tn`+(o[4]>=0.05?`; shares are of the ${tn(o[6])} tn whose outcome HNX tables show`:'')}};
+  draw('c-coh',cfg,!ys_.length,'Outcome of each issue year by value');charts['c-coh'].$fmt=v=>nf(v,1)+'%';
+  const w=ys_.map(y=>[y,Y[y][6]?Y[y][3]/Y[y][6]:0]).sort((a,b)=>b[1]-a[1])[0];
+  $('#i-coh').innerHTML=w&&w[1]?`The <b>${w[0]}</b> issues fared worst: <b>${pct(w[1])}</b> of their value later had a credit event.`:'';
+}
+function heat(P){
+  const ss=[...Array(NS).keys()],sel=SEL(),m=S.heat;
+  const cell=(s,p)=>m==='rate'?rate(p.a,p.b,[s]):m==='tenor'?tenor(p.a,p.b,[s]):(sum('iss',p.a,p.b,[s])||null);
+  const M=ss.map(s=>P.map(p=>cell(s,p))),vals=M.flat().filter(v=>v!=null);
+  const lo=m==='value'?0:Math.min(...vals),hi=Math.max(...vals,1e-9);
+  const base=dark()?'91,141,239':'29,78,216';
+  $('#q-heat').textContent=m==='rate'?'Average initial coupon of new issues by sector and period, weighted by value, %/yr':m==='tenor'?'Average original tenor of new issues by sector and period, weighted by value, years':'Value issued by sector and period, VND tn';
+  const fmt=v=>m==='value'?tn(v):nf(v,1);
+  const head=`<tr><th scope="col">Sector</th>${P.map(p=>`<th scope="col">${esc(p.l)}</th>`).join('')}</tr>`;
+  const rows=ss.map((s,i)=>`<tr class="${sel.includes(s)?'':'dim'}"><th scope="row" style="font-weight:500;color:var(--ink);text-align:left;position:static">${esc(D.sectors[s])}</th>${M[i].map((v,j)=>{if(v==null)return `<td><div aria-label="no issuance" style="color:var(--mute)">·</div></td>`;const t=(v-lo)/((hi-lo)||1),al=(0.10+0.80*Math.max(0,Math.min(1,t))).toFixed(2);const txt=al>0.55?'#fff':'var(--ink)';return `<td><div style="background:rgba(${base},${al});color:${txt}" title="${esc(D.sectors[s])} · ${esc(P[j].l)}: ${fmt(v)}">${fmt(v)}</div></td>`}).join('')}</tr>`).join('');
+  $('#heat').innerHTML=vals.length?`<table class="heat"><thead>${head}</thead><tbody>${rows}</tbody></table>`:'<p class="note">No issuance in this range.</p>';
+}
+function wall(){
+  const ss=SEL(),Q=S.wall==='Q',B={},key=m=>{const q=qOf(m);if(Q)return q>39?9999:q;  /* quarterly through Q4 2030 */const y=+m.slice(0,4);return y>=2034?2034:y};
+  for(const f of A.FUT){if(!ss.includes(f[1]))continue;const k=key(f[0]);(B[k]=B[k]||[0,0,0,0])[f[3]]+=f[5]}
+  const ks=Object.keys(B).map(Number).sort((a,b)=>a-b);
+  const lab=k=>Q?(k===9999?'2031+':qShort(k)):(k===2034?'2034+':String(k)+(k===2026?'*':''));
+  const ds=D.status.map((n,j)=>bar(n,ks.map(k=>B[k][j]),STC()[j],'a'));
+  const cfg=base('bar',{labels:ks.map(lab),datasets:ds});
+  cfg.options.scales.x.stacked=true;cfg.options.scales.y=Object.assign(cfg.options.scales.y,{stacked:true,ticks:tnTick});
+  cfg.options.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${tn(c.raw)} tn`,footer:cs=>`Total ${tn(cs.reduce((x,c)=>x+c.raw,0))} tn`};
+  draw('c-mat',cfg,!ks.length,'Maturity wall by status');charts['c-mat'].$fmt=v=>tn(v);
+}
+function topDue(){
+  const a=mIdx(D.last_month),ss=SEL(),M=new Map();
+  for(const f of A.FUT){const m=mIdx(f[0]);if(m<a||m>a+11||!ss.includes(f[1]))continue;const o=M.get(f[4])||[0,0];o[0]+=f[5];if(f[3])o[1]+=f[5];M.set(f[4],o)}
+  const rows=[...M].sort((x,y)=>y[1][0]-x[1][0]).slice(0,10),tot=[...M].reduce((t,x)=>t+x[1][0],0);
+  $('#q-top').textContent=`${monTxt(a)} to ${monTxt(a+11)}, VND bn · top 10 = ${tot?pct(rows.reduce((t,x)=>t+x[1][0],0)/tot,0):'–'} of ${tn(tot)} tn due. Under events = all the issuer's bonds under credit events, whenever they mature`;
+  $('#top').innerHTML=rows.length?`<table class="tight"><thead><tr><th>Issuer</th><th class="l">Group</th><th class="l">Sector</th><th>Due</th><th>Under events</th></tr></thead><tbody>${rows.map(([i,o])=>{const I=D.issuers[i]||{n:'?',g:'',s:7},ev=S.st==='clean'||!I.ev?0:I.ev[LQ];return `<tr><td class="nm">${esc(I.n)}</td><td class="l nm">${esc(I.g||'–')}</td><td class="l">${esc(D.sectors[I.s])}</td><td>${bnf(o[0])}</td><td title="${ev?bnf(o[1])+' bn of it matures in these 12 months':''}">${ev?bnf(ev):'–'}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">Nothing due for these filters.</p>';
+}
+const noRate=()=>S.st!=='all'?'not shown with the Credit record filter on':!hasEv()?'private placements only':'';
+const hasEv=()=>D.credit_event_data_available;   // false for public offerings: the page never says so of a single bond, only that events cover private placements
+function newEv(k,a,b,ss=SEL()){let v=0,n=0;for(const e of A.EVB){const f=e.f[k];if(!f||!ss.includes(e.s))continue;const q=qOf(f[0]);if(f[0]<'2021-01'||q<a||q>b)continue;v+=f[1];n++}return {v,n}}
+// 12-month rate of kind k at quarter q (incidence, decided 2026-12-20): bonds whose first k falls in the last 4 quarters
+// / bonds at risk = outstanding at the quarter end before the window without an earlier k, plus new bonds issued in
+// the window, bonds with no credit-event data left out; none when the Credit record filter is on (it selects bonds by
+// the very outcome the rate measures). Windows before Q4 2021 start in Q1 2021 (not scaled). Same definition as kpis() in src/report/dashboard_data.py.
+function ttmEv(k,q,ss=SEL()){const a=Math.max(q-3,0),s0=a-1,live=s0>=0?at('n',s0,ss)-at('nx',s0,ss):ss.reduce((t,s)=>t+A.openN[s],0);let prior=0,n=0;const iss=new Set();
+  for(const e of A.EVB){const f=e.f[k];if(!f||!ss.includes(e.s))continue;const fq=qOf(f[0]),atS=e.lq.includes(s0);
+    if(fq<a){if(atS)prior++}else if(fq<=q&&(atS||(e.iq!=null&&e.iq>=a&&e.iq<=q))){n++;iss.add(e.i)}}
+  const nb=sum('nb',a,q,ss)-sum('nbx',a,q,ss),risk=live-prior+nb;return {r:risk&&S.st==='all'?n/risk:null,n,iss:iss.size,live:risk,s0:live,prior,nb}}
+function evs(P,T){
+  const k=S.evk,K=KINDS[k],ss=SEL(),c=SC();
+  for(const id of ['c-evn','c-ttm','c-evb'])document.getElementById(id).parentNode.querySelector('.empty').textContent=hasEv()?(id==='c-ttm'?'No bonds match these filters.':'No events of this kind for these filters.'):'Tracked for private placements only.';
+  $('#q-ev').innerHTML=`Showing <b>${K.l.toLowerCase()}</b>. A bond can have several kinds of event; each kind is counted on its own here. Value = outstanding of the bond when the event hits (the overdue amount itself is only in the notices).`;
+  // new events by value per period, by sector
+  const per=P.map(p=>ss.map(s=>newEv(k,p.a,p.b,[s])));
+  const ds=ss.map((s,j)=>bar(D.sectors[s],per.map(x=>x[j].v),c[s],'a'));
+  const cfg=base('bar',{labels:P.map(p=>p.l),datasets:ds});
+  cfg.options.scales.x.stacked=true;cfg.options.scales.y=Object.assign(cfg.options.scales.y,{stacked:true,ticks:tnTick});
+  cfg.options.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${tn(c.raw)} tn (${per[c.dataIndex][c.datasetIndex].n} bonds)`,footer:cs=>{const x=per[cs[0].dataIndex];return `Total ${tn(x.reduce((a,y)=>a+y.v,0))} tn, ${x.reduce((a,y)=>a+y.n,0)} bonds`}};
+  cfg.options.plugins.tooltip.filter=c=>c.raw>0;
+  $('#t-evn').textContent=`New ${K.n}s by value`;$('#q-evn').textContent=`Outstanding of bonds with their first ${K.n} in each period, VND tn, by sector`;
+  draw('c-evn',cfg,per.every(x=>x.every(y=>!y.n)),`New ${K.n}s by value per period`);charts['c-evn'].$fmt=v=>tn(v);
+  // trailing 12-month rate
+  const tr=P.map(p=>ttmEv(k,p.b));
+  const cfg2=base('line',{labels:P.map(p=>p.l),datasets:[line('Selected sectors',tr.map(x=>x.r==null?null:x.r*100),STC()[K.st],{pointRadius:3,pointBackgroundColor:STC()[K.st],pointBorderColor:css('--card'),pointBorderWidth:2})]});
+  cfg2.options.plugins.legend.display=false;cfg2.options.scales.y=Object.assign(cfg2.options.scales.y,{beginAtZero:true,ticks:{callback:(v,i,t)=>nf(v,Math.max(1,tickDec(t,1)))+'%'}});
+  cfg2.options.plugins.tooltip.callbacks={label:c=>{const x=tr[c.dataIndex];return `${nf(c.raw??0,2)}%: ${x.n} of ${x.live} bonds at risk, ${x.iss} issuers`}};
+  $('#q-ttm').textContent=`Bonds with a first ${K.n} in the last 4 quarters ÷ bonds at risk (outstanding at the start of the 4 quarters with no earlier ${K.n}, plus bonds issued in them). Before Q4 2021 the window starts in Q1 2021${noRate()?'. '+noRate()[0].toUpperCase()+noRate().slice(1):''}`;
+  draw('c-ttm',cfg2,tr.every(x=>x.r==null),`Trailing 12-month ${K.n} rate`);charts['c-ttm'].$fmt=v=>v==null?'–':nf(v,2)+'%';
+  // sector bubbles in the selected period
+  const pts=ss.map(s=>{const t=ttmEv(k,T.b,[s]),nw=newEv(k,Math.max(T.b-3,0),T.b,[s]);return {n:D.sectors[s],s,x:(t.r||0)*100,y:t.iss,v:nw.v,nn:nw.n,b:t.n}}).filter(p=>p.b>0&&S.st==='all');
+  const mx=Math.max(1,...pts.map(p=>p.v));pts.forEach(p=>p.r=p.v?Math.max(5,Math.sqrt(p.v/mx)*28):4);
+  const grp=[['Banks',p=>p.s===0,c[0]],['Real estate',p=>p.s===1,c[1]],['Other sectors',p=>p.s>1,GREY()]];
+  const cfg3=base('bubble',{datasets:grp.map(([l,f,col])=>({label:l,data:pts.filter(f),backgroundColor:col+'CC',borderColor:css('--card'),borderWidth:2,clip:false}))});
+  cfg3.options.interaction={mode:'nearest',intersect:true};
+  cfg3.options.scales.x=Object.assign(cfg3.options.scales.x,{type:'linear',beginAtZero:true,grace:'15%',grid:{color:css('--grid')},title:{display:true,text:`Trailing 12-month ${K.n} rate, % of bonds`,color:css('--mute')},ticks:{color:css('--mute'),callback:v=>v+'%'}});
+  cfg3.options.scales.y=Object.assign(cfg3.options.scales.y,{beginAtZero:true,grace:'20%',ticks:{precision:0},title:{display:true,text:'Issuers, last 12 months',color:css('--mute')}});
+  cfg3.options.plugins.tooltip.callbacks={title:cs=>cs[0].raw.n,label:c=>{const p=c.raw;return [`${nf(p.x,2)}% of bonds (${p.b}) in the last 12 months, ${p.y} issuers`,`New in the last 12 months: ${p.nn} bonds, ${bnf(p.v)} bn`]}};
+  cfg3.plugins=[{id:'sl',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.fillStyle=css('--ink');x.font='11.5px system-ui,sans-serif';
+    const done=[];ch.data.datasets.forEach((d,di)=>ch.isDatasetVisible(di)&&ch.getDatasetMeta(di).data.forEach((el,j)=>{const t=d.data[j].n,w=x.measureText(t).width;let px=el.x+d.data[j].r+3,py=el.y+4;if(px+w>ch.chartArea.right)px=el.x-d.data[j].r-3-w;
+      if(done.some(b=>px<b[0]+b[2]&&px+w>b[0]&&Math.abs(py-b[1])<13))return;done.push([px,py,w]);x.fillText(t,px,py)}));x.restore()}}];
+  $('#q-evb').textContent=`At ${endLab(T.b)}: x = trailing 12-month rate, y = issuers affected, size = value of the bonds affected, all over the last 12 months`;
+  draw('c-evb',cfg3,!pts.length,`Sectors by ${K.n} rate`);Object.assign(charts['c-evb'],{$x:'Rate, %',$y:'Issuers',$v:'New value, bn'});
+  // table: new this year
+  const y0=ys(T.b),rows=A.EVB.filter(e=>{const f=e.f[k];if(!f||!ss.includes(e.s))return false;const q=qOf(f[0]);return f[0]>='2021-01'&&q>=y0&&q<=T.b}).sort((a,b)=>b.f[k][1]-a.f[k][1]);
+  const W={both:'Principal and coupon',coupon:'Coupon',principal:'Principal','':'–'};
+  const extra=k==='late'?['Late on (title)',e=>W[e.w||'']]:k==='ext'?['Maturity before → after',e=>e.mo?`${dmy(e.mo)} → ${dmy(e.mn)}`:(e.mn?`→ ${dmy(e.mn)}`:'–')]:null;
+  $('#t-evt').textContent=`New ${K.n}s in ${yr(T.b)}`;
+  $('#q-evt').textContent=`${rows.length} bonds, ${tn(rows.reduce((a,e)=>a+e.f[k][1],0))} tn, from Q1 to ${qLab(T.b)}${part(T.b)}`;
+  $('#evt').innerHTML=rows.length?`<table><thead><tr><th>Issuer</th><th class="l">Group</th><th class="l">Bond</th><th class="l">First seen</th><th>Outstanding, bn</th>${extra?`<th class="l">${extra[0]}</th>`:''}<th class="l">Notice posted</th></tr></thead><tbody>${rows.map(e=>{const I=D.issuers[e.i]||{n:'?',g:''};return `<tr><td class="nm">${esc(I.n)}</td><td class="l nm">${esc(I.g||'–')}</td><td class="l">${esc(e.c)}</td><td class="l">${esc(dmy(e.d&&e.d[k]||e.f[k][0]))}</td><td>${bnf(e.f[k][1])}</td>${extra?`<td class="l">${esc(extra[1](e))}</td>`:''}<td class="l">${esc(dmy(e.n&&e.n[k]))}</td></tr>`}).join('')}</tbody></table>`:`<p class="note">${hasEv()?'None so far this year for these filters.':'Tracked for private placements only.'}</p>`;
+}
+function short(n){n=String(n||'');let s=n.replace(/\s*\(.*?\)\s*/g,' ').replace(/^(CTCP|Công ty cổ phần|Công ty Cổ phần|CÔNG TY CỔ PHẦN|Công ty TNHH|CÔNG TY TNHH|Ngân hàng TMCP|Ngân hàng Thương mại Cổ phần|NGÂN HÀNG TMCP|NH TMCP|Tổng Công ty|Tập đoàn)\s+/i,'').trim();return s.length>34?s.slice(0,32)+'…':s}
+function table(T){
+  const b=T.b,st0=ys(b)-1;
+  const G=D.issuers.map((I,i)=>({i,I,name:I.n,grp:I.g||'',sec:D.sectors[I.s],out:iVal(I,b),chg:iVal(I,b)-iVal(I,st0),n:I.nb[b],cpn:I.lc[b],mg:I.lm?I.lm[b]:null,ev:S.st==='clean'?0:I.ev[b],stc:I.st[b]}))
+    .map(x=>({...x,pill:x.out<=0&&!(x.ev>0)?'Repaid':D.status[x.ev>0?x.stc:0]}))
+    .filter(x=>okI(x.I)&&(x.out>0||x.chg!==0||x.ev>0)).filter(x=>!S.q||[x.I.n,x.grp,x.sec].some(t=>t.toLowerCase().includes(S.q.toLowerCase())));
+  const k=S.sort;G.sort((x,y)=>{const u=x[k],v=y[k];return (typeof u==='string'?u.localeCompare(v):(u??-1)-(v??-1))*S.dir});
+  const cols=[['name','Issuer'],['grp','Group'],['sec','Sector'],['out','Outstanding, bn'],['chg','Change YTD, bn'],['n','Bonds outstanding'],['cpn','Latest coupon %'],['ev','Under credit events, bn'],['pill','Status']];
+  $('#tbl thead').innerHTML='<tr>'+cols.map(([c,l],j)=>`<th scope="col" class="${j<3||c==='pill'?'l':''}" aria-sort="${S.sort===c?(S.dir>0?'ascending':'descending'):'none'}"><button type="button" data-k="${c}">${l}</button></th>`).join('')+'</tr>';
+  const pillColor=x=>x.pill==='Repaid'?GREY():STC()[x.ev>0?x.stc:0];
+  const show=S.all?G:G.slice(0,100);
+  $('#tbl tbody').innerHTML=show.length?show.map(x=>`<tr tabindex="0" data-id="${x.i}" aria-selected="${S.sel===x.i}"><td class="nm">${esc(x.I.n)}</td><td class="l nm">${esc(x.grp||'–')}</td><td class="l">${esc(x.sec)}</td><td>${bnf(x.out)}</td><td class="${x.chg>0?'pos':x.chg<0?'neg':''}">${x.chg>0?'+':x.chg<0?'−':''}${bnf(Math.abs(x.chg))}</td><td>${x.n}</td><td>${x.cpn!=null?nf(x.cpn,2):x.mg!=null?'Ref + '+nf(x.mg,2):'–'}</td><td>${x.ev?bnf(x.ev):'–'}</td><td class="l"><span class="pill"><i style="background:${pillColor(x)}"></i>${esc(x.pill)}</span></td></tr>`).join('')
+    :`<tr><td colspan="9" style="text-align:center;color:var(--mute);padding:20px">No issuers match these filters.</td></tr>`;
+  $('#tblnote').textContent=`${G.length} issuers with outstanding at ${endLab(b)} or a change this year. Change YTD = vs ${st0<0?'End-2020':'End-'+yr(st0)}. Latest coupon = initial coupon of the issuer's most recent bond issued by the period end; 'Ref + x' = a floating-rate bond with no initial coupon given: reference rate + x % margin. Under credit events: outstanding of its bonds in a credit-event state; for a late payment, the value is the bond's outstanding principal when the late payment occurred, not the amount overdue. Status = worst state among its bonds (late payment > payment-method change > extension).`;
+  $('#more').hidden=S.all||G.length<=100;$('#more').textContent=`Show all ${G.length}`;
+}
+function notes(){
+  const n=D.notes,chk=window.pulseSelfCheck,late=MKT!=='public',pub=MKT!=='private';
+  $('#notes').innerHTML=(chk&&!chk.ok?`<li class="warn"><b>Self-check failed:</b> the headline indicators computed on this page differ from those computed when it was built (${esc(chk.diffs.slice(0,5).join('; '))}). Rebuild the page before using its numbers.</li>`:'')+[
+    'Compiled from public disclosures ('+MK[MKT].src+'). These can be late, incomplete or corrected afterwards, and more recent issuer disclosures are used where available, so figures may differ from the totals each source publishes.',
+    'VND bonds only, at face value; foreign-currency bonds are shown under the Outstanding card and not converted.',
+    'Calendar quarters from Q1 2021; * = to '+asofTxt()+'. qoq = vs the quarter before; ytd = vs the end of the previous year; yoy = vs a year earlier.',
+    ...(late?['Credit events are extensions, late payments and changes of payment method. A bond stays under credit events until it is repaid or the late payment is settled, even if it is now paid on a new schedule. Values are the bond\'s outstanding principal, not the amount overdue; principal still late after maturity is counted here but not in the outstanding.']:[]),
+    ...(pub?['Credit events are tracked for private placements only; public offerings are shown as performing by default.']:[]),
+    `Coupons are initial coupons, before any reset; bonds with none stated (${nf(n.rate_excluded_since_2021,0)} issued since 2021) are left out of averages.`,
+    'The maturity wall and the outcome of each year\'s issues use the latest outstanding, whatever period is selected, and assume no early buybacks or new extensions.',
+    'Sectors and issuer groups are indicative.'
+  ].map(x=>`<li>${esc(x)}</li>`).join('');
+}
+
+// ---------- controls
+// headline indicators of quarter q with the default filters (every sector, every credit record); the same definitions
+// as kpis() in src/report/dashboard_data.py, which computes them again in Python to compare
+function pulseKpis(q=LQ){const keep=S;S={...S0};prep();try{
+  const ti=ttm('iss',q),d12=due12(q),ao=avgOut(q),v={quarter:D.quarters[q],avg_coupon:rate(q,q),avg_tenor:tenor(q,q),due_12m_bn:d12,
+    refinancing_x:ti?d12/ti:null,buyback_rate_12m:ao?ttm('buy',q)/ao:null,top10_share:top10(q),event_rate_12m:{}};
+  for(const k of Object.keys(KINDS)){const t=ttmEv(k,q);v.event_rate_12m[k]={rate:t.r,bonds:t.n,at_risk:t.live,stock_start:t.s0,earlier:t.prior,new_bonds:t.nb}}
+  return v}finally{S=keep;prep()}}
+window.pulseKpis=pulseKpis;
+// page self-check: the headline indicators of the last quarter, computed here, against the same ones computed in
+// Python when the page was built (D.kpi_check). A difference means the page data or one of the two formulas is wrong.
+function selfCheck(){const diffs=[],flat=(o,p='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?flat(v,p+k+'.'):[[p+k,v]]);
+  if(!D.kpi_check)return {ok:false,diffs:['no kpi_check in the page data']};
+  const js=Object.fromEntries(flat(pulseKpis(LQ))),py=Object.fromEntries(flat(D.kpi_check));
+  for(const k of new Set([...Object.keys(js),...Object.keys(py)])){const a=py[k],b=js[k];
+    const same=typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<=1e-9*Math.max(Math.abs(a),Math.abs(b),1):a===b;
+    if(!same)diffs.push(`${k}: built ${a}, page ${b}`)}
+  return {ok:!diffs.length,diffs}}
+function syncCtl(){
+  $('#f-from').value=S.g==='Y'?Math.min(ys(S.f)+3,LQ):S.f;$('#f-to').value=S.t;$('#f-seg').value=S.seg;$('#f-st').value=S.st;$('#search').value=S.q;
+  for(const [id,k] of [['#f-gran','g'],['#metric','metric'],['#comp','comp'],['#heatm','heat'],['#chg','chg'],['#wallg','wall'],['#evk','evk']])
+    document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[k]));
+}
+// keep an open explanation inside the window, whichever column its button is in
+function placeTip(t){
+  if(!t)return;
+  const box=t.querySelector('[role=tooltip]'),x=t.getBoundingClientRect().left,room=document.documentElement.clientWidth-12-box.offsetWidth;
+  box.style.left=Math.max(12,Math.min(x-8,room))-x+'px';
+}
+function bind(){
+  $('#f-from').onchange=e=>{S.f=+e.target.value;if(S.g==='Y')S.f=ys(S.f);if(S.f>S.t)S.t=S.g==='Y'?Math.min(S.f+3,LQ):S.f;syncCtl();render()};
+  $('#f-to').onchange=e=>{S.t=+e.target.value;if(S.t<S.f)S.f=S.g==='Y'?ys(S.t):S.t;syncCtl();render()};
+  $('#f-seg').onchange=e=>{S.seg=e.target.value;S.sel=null;render()};
+  $('#f-st').onchange=e=>{S.st=e.target.value;prep();render()};
+  $('#f-mkt').onchange=e=>showMarket(e.target.value);
+  $('#f-gran').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===S.g)return;
+    const asOpened=S.t===LQ&&S.f===firstQ(S.g);S.g=b.dataset.v;
+    if(asOpened)S.f=firstQ(S.g);else if(S.g==='Y')wholeYears();
+    periodOptions();syncCtl();render()});
+  for(const [id,k] of [['#metric','metric'],['#comp','comp'],['#heatm','heat'],['#chg','chg'],['#wallg','wall'],['#evk','evk']])
+    $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;syncCtl();render()});
+  document.querySelectorAll('[data-tv]').forEach(b=>b.onclick=()=>{const el=document.getElementById('tv-'+b.dataset.tv);el.hidden=!el.hidden;b.textContent=el.hidden?'Table':'Hide table';if(!el.hidden)tableView(b.dataset.tv)});
+  $('#reset').onclick=()=>showMarket(MKT);
+  $('#search').oninput=e=>{S.q=e.target.value.trim();table(toP());saveLink()};
+  $('#more').onclick=()=>{S.all=true;table(toP())};
+  $('#tbl thead').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;S.dir=S.sort===k?-S.dir:(['name','grp','sec','pill'].includes(k)?1:-1);S.sort=k;table(toP());saveLink()});
+  const pick=tr=>{if(!tr)return;const id=+tr.dataset.id;S.sel=S.sel===id?null:id;if(S.sel!=null&&S.metric!=='out'&&S.metric!=='credit')S.metric='out';syncCtl();render();
+    document.getElementById('t-trend').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('#tbl tbody').addEventListener('click',e=>pick(e.target.closest('tr[data-id]')));
+  $('#tbl tbody').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e.target.closest('tr[data-id]'))}});
+  window.addEventListener('hashchange',openLink);
+  for(const type of ['pointerover','focusin'])document.addEventListener(type,e=>placeTip(e.target.closest('.tip')));
+  new MutationObserver(()=>D&&render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>D&&render());
+}
+}
+</script>
+</body>
+</html>

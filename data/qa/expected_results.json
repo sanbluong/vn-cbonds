@@ -1,0 +1,205 @@
+{
+ "bond_master.columns": 21,
+ "bond_master.groups": 83,
+ "bond_master.maturity_change": {
+  "buyback": 2075,
+  "conversion": 15,
+  "extend": 501,
+  "extend+buyback": 55,
+  "none": 4384,
+  "shorten": 6,
+  "unknown": 1
+ },
+ "bond_master.outstanding_bonds": 1940,
+ "bond_master.outstanding_value_by_currency": {
+  "KRW": 230000000000,
+  "SGD": 229000000,
+  "USD": 1732000000,
+  "VND": 1206212445400000
+ },
+ "bond_master.rate_type": {
+  "Cố định": 1779,
+  "Kết hợp": 867,
+  "Thả nổi": 613,
+  "none": 3778
+ },
+ "bond_master.rows": 7037,
+ "bond_month.asof_value_by_currency": {
+  "KRW": 230000000000,
+  "SGD": 229000000,
+  "USD": 1732000000,
+  "VND": 1206212445400000
+ },
+ "bond_month.issue_source": {
+  "bond_list": 3771,
+  "release": 3266
+ },
+ "bond_month.months": 205,
+ "bond_month.rows": 257460,
+ "bond_month.status_asof": {
+  "extended": 401,
+  "outstanding": 1539,
+  "settled": 102
+ },
+ "check.uncovered_extension_bonds": 0,
+ "check_stock_flow.invariant_flags": {
+  "buyback_after_maturity": 6,
+  "code_year_not_maturity": 112,
+  "duplicate_code": 0,
+  "invalid_face_value": 0,
+  "issue_not_before_maturity": 1,
+  "outstanding_gt_issued": 0,
+  "repurchase_chain_break": 30,
+  "repurchased_gt_issued": 0,
+  "retired_but_outstanding": 0
+ },
+ "check_stock_flow.reason": {
+  "flag_only": 134,
+  "reduction_without_repurchase_record": 13,
+  "repurchase_rows_missing_last_report_matches": 82,
+  "retired_early_without_repurchase_report": 63
+ },
+ "check_stock_flow.reconciled": 6879,
+ "dashboard.kpis": {
+  "asof": "2026-12-30",
+  "below_hnx_bn": 1303.0,
+  "bonds_outstanding": 1928,
+  "company_reported_bonds": 1,
+  "credit_event_bonds_by_year": {
+   "2022": 4,
+   "2023": 294,
+   "2024": 199,
+   "2025": 392,
+   "2026": 34
+  },
+  "issuers_listed": 924,
+  "kpis_first_q": {
+   "avg_coupon": 10.3291,
+   "avg_tenor": 3.7086,
+   "buyback_rate_12m": 0.026313,
+   "due_12m_bn": 123762.8,
+   "event_rate_12m": {
+    "ext": {
+     "at_risk": 3607,
+     "bonds": 0,
+     "earlier": 0,
+     "new_bonds": 81,
+     "rate": 0.0,
+     "stock_start": 3526
+    },
+    "late": {
+     "at_risk": 3607,
+     "bonds": 0,
+     "earlier": 0,
+     "new_bonds": 81,
+     "rate": 0.0,
+     "stock_start": 3526
+    },
+    "pay": {
+     "at_risk": 3607,
+     "bonds": 0,
+     "earlier": 0,
+     "new_bonds": 81,
+     "rate": 0.0,
+     "stock_start": 3526
+    }
+   },
+   "quarter": "Q1 2021",
+   "refinancing_x": 0.768223,
+   "top10_share": 0.249207
+  },
+  "kpis_last_q": {
+   "avg_coupon": 9.4814,
+   "avg_tenor": 3.8838,
+   "buyback_rate_12m": 0.273874,
+   "due_12m_bn": 184353.3,
+   "event_rate_12m": {
+    "ext": {
+     "at_risk": 1942,
+     "bonds": 26,
+     "earlier": 549,
+     "new_bonds": 408,
+     "rate": 0.013388,
+     "stock_start": 2083
+    },
+    "late": {
+     "at_risk": 2436,
+     "bonds": 9,
+     "earlier": 55,
+     "new_bonds": 408,
+     "rate": 0.003695,
+     "stock_start": 2083
+    },
+    "pay": {
+     "at_risk": 2485,
+     "bonds": 2,
+     "earlier": 6,
+     "new_bonds": 408,
+     "rate": 0.000805,
+     "stock_start": 2083
+    }
+   },
+   "quarter": "Q4 2026",
+   "refinancing_x": 0.35108,
+   "top10_share": 0.409524
+  },
+  "last_month": "2026-12",
+  "outstanding_bn": 1206212.4,
+  "outstanding_credit_event_bn": 75906.1,
+  "past_due_off_list_bn": 35083.8,
+  "rate_excluded_since_2021": 4
+ },
+ "hnx_corrections.state": {
+  "applied": 47,
+  "hnx_changed": 1,
+  "kept_as_hnx": 12,
+  "open": 133
+ },
+ "issuer_map.multi_company_groups": 82,
+ "issuer_map.rows": 7037,
+ "news_classified.labels": {
+  "bondholder_resolution": 125,
+  "commitments": 305,
+  "extend": 637,
+  "fin_report": 3458,
+  "int_rate_change": 71,
+  "int_rate_reset": 384,
+  "others": 561,
+  "payment_completion": 332,
+  "payment_late": 1009,
+  "payment_late_update": 170,
+  "payment_nonstandard": 115,
+  "payment_periodic": 3665,
+  "regulatory_action": 229,
+  "repurchase": 42,
+  "repurchase_mandatory": 18,
+  "use_of_proceeds": 181
+ },
+ "news_classified.rows": 11302,
+ "payment_ledger.bonds_with_credit_event": 914,
+ "payment_ledger.by_event": {
+  "coupon|True": 47149,
+  "extend_notice|True": 86,
+  "late_notice|True": 13,
+  "pay_change|True": 11,
+  "principal|False": 555,
+  "principal|True": 4899
+ },
+ "payment_ledger.credit_events": 1247,
+ "payment_ledger.rows": 52713,
+ "rollforward_breaks.by_reason": {
+  "as_of_differs_from_events": 13,
+  "buyback_before_above_level": 28,
+  "buyback_left_differs": 5,
+  "buybacks_before_table_coverage": 373,
+  "earlier_buyback_missing": 23,
+  "ended_unverified_after_maturity": 3,
+  "settled_without_event": 1
+ },
+ "terms_history.changes": {
+  "extension": 563,
+  "original_observed": 7037,
+  "possible_typo": 9,
+  "shortening": 8
+ }
+}

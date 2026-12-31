@@ -1,0 +1,8 @@
+# text files are stored and checked out with LF line ends
+* text=auto eol=lf
+
+# data and stored pages are compared byte for byte: never convert them
+data/** -text
+output/** -text
+tests/fixtures/** -text
+data/manual/README.md text

@@ -1,0 +1,234 @@
+{
+ "pipeline": {
+  "clean-hnx": {
+   "args": [],
+   "inputs": [
+    "data/staging/bond_list.csv",
+    "data/staging/release.csv",
+    "data/staging/release_intl.csv",
+    "data/staging/repurchase.csv",
+    "data/staging/repurchase_intl.csv",
+    "data/staging/conversion.csv",
+    "data/staging/conversion_intl.csv",
+    "data/staging/warrant.csv",
+    "data/manual/hnx_corrections.csv"
+   ],
+   "outputs": [
+    "data/interim/bond_list_clean.csv",
+    "data/interim/release_clean.csv",
+    "data/interim/release_intl_clean.csv",
+    "data/interim/repurchase_clean.csv",
+    "data/interim/repurchase_intl_clean.csv",
+    "data/interim/conversion_clean.csv",
+    "data/interim/conversion_intl_clean.csv",
+    "data/interim/warrant_clean.csv"
+   ]
+  },
+  "classify-news": {
+   "args": [],
+   "inputs": [
+    "data/staging/news_periodic.csv",
+    "data/staging/news_irregular.csv",
+    "data/staging/news_other.csv",
+    "data/manual/news_labels.csv"
+   ],
+   "outputs": [
+    "data/interim/news_classified.csv"
+   ]
+  },
+  "map-issuers": {
+   "args": [],
+   "inputs": [
+    "data/staging/company_list.csv",
+    "data/interim/bond_list_clean.csv",
+    "data/manual/issuers.csv"
+   ],
+   "outputs": [
+    "data/interim/issuer_map.csv"
+   ]
+  },
+  "build-bond-master": {
+   "args": [],
+   "inputs": [
+    "data/interim/bond_list_clean.csv",
+    "data/interim/release_clean.csv",
+    "data/interim/repurchase_clean.csv",
+    "data/interim/repurchase_intl_clean.csv",
+    "data/interim/news_classified.csv",
+    "raw/manifest.csv",
+    "data/staging/bond_list.csv",
+    "data/staging/company_list.csv",
+    "data/interim/issuer_map.csv",
+    "data/interim/conversion_clean.csv",
+    "data/interim/conversion_intl_clean.csv"
+   ],
+   "outputs": [
+    "data/final/bond_master.csv",
+    "data/final/terms_history.csv"
+   ]
+  },
+  "build-payment-ledger": {
+   "args": [],
+   "inputs": [
+    "data/interim/bond_list_clean.csv",
+    "data/interim/release_clean.csv",
+    "data/interim/repurchase_clean.csv",
+    "data/interim/repurchase_intl_clean.csv",
+    "data/interim/news_classified.csv",
+    "raw/manifest.csv",
+    "data/staging/company_list.csv",
+    "data/final/bond_master.csv"
+   ],
+   "outputs": [
+    "data/final/payment_ledger.csv",
+    "output/payment_summary.md"
+   ]
+  },
+  "build-bond-month": {
+   "args": [],
+   "inputs": [
+    "data/final/bond_master.csv",
+    "data/interim/bond_list_clean.csv",
+    "data/interim/release_clean.csv",
+    "data/interim/repurchase_clean.csv",
+    "data/interim/repurchase_intl_clean.csv",
+    "data/final/terms_history.csv",
+    "raw/manifest.csv"
+   ],
+   "outputs": [
+    "data/final/bond_month.parquet",
+    "data/qa/rollforward_breaks.csv"
+   ]
+  },
+  "check-tables": {
+   "args": [],
+   "inputs": [
+    "data/final/payment_ledger.csv",
+    "data/final/bond_master.csv",
+    "data/final/terms_history.csv",
+    "data/final/bond_month.parquet",
+    "data/interim/news_classified.csv",
+    "data/interim/repurchase_clean.csv",
+    "data/interim/repurchase_intl_clean.csv",
+    "raw/manifest.csv"
+   ],
+   "outputs": [
+    "data/qa/check_stock_flow.csv"
+   ]
+  },
+  "track-late-payments": {
+   "args": [],
+   "inputs": [
+    "data/final/payment_ledger.csv",
+    "data/final/bond_master.csv",
+    "data/interim/news_classified.csv",
+    "data/interim/repurchase_clean.csv",
+    "data/manual/late_status.csv",
+    "raw/manifest.csv"
+   ],
+   "outputs": [
+    "data/interim/late_periods.csv"
+   ]
+  },
+  "parse-public": {
+   "args": [],
+   "inputs": [
+    "raw/public/manifest.csv"
+   ],
+   "outputs": [
+    "data/staging/vsdc_bond_list.csv",
+    "data/staging/vsdc_bond_detail.csv",
+    "data/staging/vsdc_registrations.csv",
+    "data/staging/vsdc_news.csv",
+    "data/staging/vbma_history.csv",
+    "data/staging/vbma_monthly.csv",
+    "data/staging/vbma_monthly_headline.csv",
+    "data/staging/vbma_corrections.csv"
+   ]
+  },
+  "match-public": {
+   "args": [],
+   "inputs": [
+    "data/staging/vsdc_bond_list.csv",
+    "data/staging/vsdc_bond_detail.csv",
+    "data/staging/vbma_history.csv",
+    "data/manual/public_matches.csv"
+   ],
+   "outputs": [
+    "data/interim/public_match.csv"
+   ]
+  },
+  "build-public-master": {
+   "args": [],
+   "inputs": [
+    "data/staging/vsdc_bond_list.csv",
+    "data/staging/vsdc_bond_detail.csv",
+    "data/staging/vbma_history.csv",
+    "data/interim/public_match.csv"
+   ],
+   "outputs": [
+    "data/final/public_bond_master.csv"
+   ]
+  },
+  "build-public-month": {
+   "args": [],
+   "inputs": [
+    "data/final/public_bond_master.csv",
+    "data/staging/vsdc_bond_list.csv",
+    "data/staging/vsdc_registrations.csv",
+    "data/staging/vsdc_news.csv",
+    "data/staging/vbma_history.csv",
+    "data/staging/vbma_monthly.csv",
+    "data/staging/vbma_monthly_headline.csv",
+    "data/staging/vbma_corrections.csv"
+   ],
+   "outputs": [
+    "data/final/public_bond_month.parquet",
+    "data/qa/public_vbma_compare.csv",
+    "data/qa/public_date_check.csv"
+   ]
+  },
+  "combine-market": {
+   "args": [],
+   "inputs": [
+    "data/final/bond_month.parquet",
+    "data/final/public_bond_month.parquet",
+    "data/final/public_bond_master.csv"
+   ],
+   "outputs": [
+    "data/final/market_bond_month.parquet",
+    "data/qa/market_overlap.csv"
+   ]
+  },
+  "build-dashboard": {
+   "args": [],
+   "inputs": [
+    "data/final/bond_master.csv",
+    "data/final/bond_month.parquet",
+    "data/final/payment_ledger.csv",
+    "data/interim/news_classified.csv",
+    "raw/manifest.csv",
+    "src/report/dashboard_template.html",
+    "src/report/chart.umd.js",
+    "data/final/public_bond_master.csv",
+    "data/final/market_bond_month.parquet",
+    "data/qa/market_overlap.csv",
+    "data/staging/vsdc_bond_list.csv",
+    "data/interim/late_periods.csv",
+    "data/staging/bond_list.csv",
+    "data/interim/bond_list_clean.csv"
+   ],
+   "outputs": [
+    "output/dashboard.html",
+    "data/qa/dashboard_kpis.json"
+   ]
+  }
+ },
+ "on_request": {
+  "pull-hnx": [],
+  "pull-public": [],
+  "import-vbma": [],
+  "update": [],
+  "verify-raw": []
+ }
+}

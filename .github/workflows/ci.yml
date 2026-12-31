@@ -1,0 +1,68 @@
+# Checks every push: lint, tests and the dashboard script. No secret is used here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONIOENCODING: utf-8
+  PYTHON_VERSION: "3.14"
+  NODE_VERSION: "25"
+  RUFF_VERSION: "0.15.1"
+
+# The actions are pinned to a commit: a tag can be moved to other code.
+jobs:
+  pipeline:
+    name: Pipeline (Python)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install packages
+        run: python -m pip install --only-binary :all: -r requirements.txt "ruff==${{ env.RUFF_VERSION }}"
+      - name: Lint (likely bugs only, not style)
+        run: python -m ruff check --select E9,F --ignore F401,F541,F841 src tests tools run.py
+      - name: Test
+        run: python -m pytest -q -rs tests --ignore=tests/test_dashboard_page.py --ignore=tests/test_dashboard_kpis.py
+
+  dashboard:
+    name: Dashboard (JavaScript)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false # the page has no npm packages
+      - name: Install packages
+        run: python -m pip install --only-binary :all: -r requirements.txt
+      - name: Test the page script (every test must run; none may be skipped)
+        shell: bash
+        run: |
+          python -m pytest -q -rs tests/test_dashboard_page.py tests/test_dashboard_kpis.py | tee page_tests.txt
+          ! grep -q "NOT RUN" page_tests.txt
