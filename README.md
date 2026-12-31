@@ -171,5 +171,5 @@ This is an independent project. It is not affiliated with these organisations an
 
 ## Author and licence
 
-Built by [sanbluong](https://github.com/sanbluong). The code is under the [MIT licence](LICENSE); the data remain subject to the
+Built by [San Luong](https://github.com/sanbluong). The code is under the [MIT licence](LICENSE); the data remain subject to the
 terms of their sources. Charts use [Chart.js](https://www.chartjs.org) (MIT).
