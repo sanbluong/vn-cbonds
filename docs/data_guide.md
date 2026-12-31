@@ -45,14 +45,16 @@ hint: `H79CH2123002` was issued in 2021 and due in 2023. Such cases are flagged 
 
 ### Public offerings
 
-- VSDC is the main source. VBMA adds the sector, and the bonds that VSDC does not list, mostly from before 2021.
+- VSDC is the main source. It registers private placements too, but only its list of public offerings is used here; private
+  placements come from HNX.
+- VBMA adds the sector, and the public offerings that are not on that list, mostly from before 2021.
 - When the two sources differ, VSDC is used. VBMA often records the amount planned, VSDC the amount sold.
 - VBMA's history does not record early buybacks. Known dates were added by hand; for two bonds the outcome is unknown and
   they are assumed to be outstanding until maturity.
 - There is no credit-event data. The dashboard shows these bonds as performing and says so in its notes.
 - Floating-rate bonds without a stated first coupon show a spread ("Ref + 2.25"), not a coupon.
 - Private and public totals are added only when both sources were downloaded in the same month.
-- Four bonds are listed by both HNX and VSDC. They are counted once, as private placements.
+- Four bonds are both on HNX's list of private placements and on VSDC's list of public offerings. They are counted once, as private placements.
 
 ## 2. Definitions
 

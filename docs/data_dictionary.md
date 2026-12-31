@@ -82,7 +82,7 @@ One row per bond and month, from the issue to the end of the bond. Key: `month`,
 
 ## `data/final/public_bond_master.csv`
 
-One row per public offering, from VSDC and VBMA. Key: `code`. Built only when the VSDC and VBMA data are present.
+One row per public offering, from VSDC's list of public offerings and VBMA. Key: `code`. Built only when the VSDC and VBMA data are present.
 
 | Column | Meaning |
 |---|---|

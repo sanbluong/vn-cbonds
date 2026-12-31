@@ -20,7 +20,7 @@ outstanding balances that reconciles to the exchange's own totals.
 | Dataset | Covers |
 |---|---|
 | Private placements | Every bond on the HNX corporate-bond portal, including those already repaid |
-| Public offerings | Bonds registered with VSDC, and older ones from VBMA |
+| Public offerings | Every bond on VSDC's list of public offerings, and older ones from VBMA |
 | News notices | Every notice in the three HNX news lists, each with a label |
 | Payments | Every coupon and principal payment due on the private placements |
 | Monthly balances | Every bond, from the month it was issued to the month it ended, or to the latest update |
@@ -29,17 +29,29 @@ The data grow with every update. The dashboard and the payment summary each show
 
 ## Quick start
 
-You need Python 3.14 and Git.
+You need Python 3.14 and Git. HNX and VSDC can be read without logging in, so there is no account,
+password or `.env` file to set up.
 
-**1. Install**
+**1. Get the code**
 
 ```bash
 git clone https://github.com/sanbluong/vn-cbonds.git
 cd vn-cbonds
-python -m pip install -r requirements.txt
 ```
 
-**2. Download the data from HNX**
+**2. Create a virtual environment and install the packages**
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Windows; on macOS or Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+The environment keeps this project's package versions apart from the rest of your computer. Activate it again in every new
+terminal. If PowerShell refuses to run the script, first run `Set-ExecutionPolicy -Scope Process RemoteSigned`; it applies to
+that window only.
+
+**3. Download the data from HNX**
 
 ```bash
 python run.py pull-hnx company_list
@@ -50,7 +62,7 @@ python run.py pull-hnx bond_list         # last: its date becomes the date of th
 
 These commands send requests to the HNX website. Add `--dry` to see what would be downloaded without sending anything.
 
-**3. Build the tables and the dashboard**
+**4. Build the tables and the dashboard**
 
 ```bash
 python run.py rebuild
@@ -104,8 +116,9 @@ inputs have changed.
 
 ## Main definitions
 
-- **Private placement**: a bond sold to professional investors and disclosed on HNX. **Public offering**: a bond sold to the
-  public and registered with VSDC.
+- **Private placement**: a bond sold to a limited group of investors, mainly professional ones. The data come from HNX.
+- **Public offering**: a bond offered to the general public. The data come from VSDC and VBMA.
+- VSDC registers both kinds of bond. This project uses its records for public offerings only.
 - **Outstanding**: face value × the number of bonds not yet repaid, in VND. Bonds in other currencies are left out of the dashboard.
 - **Credit event**: one of three signs that an issuer has trouble paying: the maturity is **extended**, a payment is **late**, or the
   **payment method is changed** (for example, repaid with property instead of cash).
@@ -164,12 +177,12 @@ More in the [data guide](docs/data_guide.md#1-what-the-data-can-and-cannot-tell)
 | Source | Used for |
 |---|---|
 | [HNX corporate-bond portal](https://cbonds.hnx.vn) | Private placements: bonds, offering results, buybacks, conversions, news |
-| [VSDC](https://vsdc.vn) | Public offerings: registered bonds and their balances |
+| [VSDC](https://vsdc.vn) | Public offerings only: terms and current balances |
 | [VBMA](https://vbma.org.vn) | Public offerings: monthly reports and issue history |
 
 This is an independent project. It is not affiliated with these organisations and is not investment advice.
 
-## Author and licence
+## Licence
 
-Built by [San Luong](https://github.com/sanbluong). The code is under the [MIT licence](LICENSE); the data remain subject to the
-terms of their sources. Charts use [Chart.js](https://www.chartjs.org) (MIT).
+The code is under the [MIT licence](LICENSE); the data remain subject to the terms of their sources. Charts use
+[Chart.js](https://www.chartjs.org) (MIT).
