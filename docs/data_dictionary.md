@@ -13,7 +13,7 @@ One row per private placement on HNX. Key: `bond_code`.
 | Column | Meaning |
 |---|---|
 | `bond_code` | Code given by HNX |
-| `issuer`, `group_name` | Standard name of the issuer, and its group (blank = stands alone) |
+| `issuer`, `group_name` | Standard name of the issuer, and its group (blank = stands alone; always blank for banks, securities and finance companies) |
 | `sector` | Sector in the HNX company register; `Không rõ` = unknown |
 | `currency`, `face_value` | Currency and face value of one bond |
 | `issued_value`, `outstanding_value` | Face value × quantity issued / still outstanding |

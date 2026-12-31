@@ -1,6 +1,6 @@
 {
  "bond_master.columns": 21,
- "bond_master.groups": 83,
+ "bond_master.groups": 71,
  "bond_master.maturity_change": {
   "buyback": 2075,
   "conversion": 15,
@@ -155,7 +155,7 @@
   "kept_as_hnx": 12,
   "open": 133
  },
- "issuer_map.multi_company_groups": 82,
+ "issuer_map.multi_company_groups": 70,
  "issuer_map.rows": 7037,
  "news_classified.labels": {
   "bondholder_resolution": 125,

@@ -127,8 +127,9 @@ takes the worst status of its bonds.
 ### Issuers and groups: `issuer_map.csv`
 
 - Issuer names are matched to the HNX company register after normalising their spelling. Each issuer has one standard name.
-- Groups are assigned by hand in `data/manual/issuers.csv`: 331 of 934 issuers belong to one of 86 groups. A link nobody has recorded is not
-  visible. Banks and securities companies are not merged into industrial groups.
+- Groups are assigned by hand in `data/manual/issuers.csv`: 306 of 934 issuers belong to one of 74 groups. A link nobody has recorded is not
+  visible.
+- Banks, securities companies and finance companies have no group. Each is shown on its own, also when one owns the other.
 
 ### Checks
 

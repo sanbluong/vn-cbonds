@@ -28,7 +28,8 @@ Steps may **add** rows here with a question. They never change what a person has
 - Company names start with the legal form: `CTCP`, `Công ty TNHH`, `Ngân hàng TMCP`, `Tổng công ty`. Every word is capitalised,
   abbreviations are written out, and former names are left out.
 - Group names are short brand names, without the legal form: `Novaland`, `Vingroup`.
-- Banks and securities companies are not put in industrial groups. Finance companies stay with their parent bank.
+- Banks, securities companies and finance companies have no group: `group_name` stays blank, also when one owns the other
+  (a bank and its securities company are two separate issuers).
 - A new issuer is added at the end with a proposed name and no group.
 
 ## `hnx_corrections.csv`
