@@ -88,7 +88,7 @@ inputs have changed.
 - **Public offering**: a bond offered to the general public. The data come from VSDC and VBMA.
 - **Outstanding**: face value × the number of bonds not yet repaid, in VND. Bonds in other currencies are left out of the dashboard.
 - **Credit event**: one of three signs that an issuer has trouble paying: the maturity is **extended**, a payment is **late**, or the
-  **payment method is changed** (for example, repaid with property instead of cash).
+**payment method is changed** (for example, repaid with property instead of cash).
 - **New late-payment rate, 12 months**: bonds late for the first time in the last four quarters ÷ bonds that could have become late.
 
 The exact rules, and why they were chosen, are in the [data guide](docs/data_guide.md).
@@ -96,7 +96,7 @@ The exact rules, and why they were chosen, are in the [data guide](docs/data_gui
 ## Limitations
 
 - **Late payments are dated, not measured.** Titles say which bond was late and when, but not how much was missed. The dashboard
-  shows the bond's outstanding principal instead.
+shows the bond's outstanding principal instead.
 - **Some extensions cannot be seen**, mostly for bonds issued before 2021 that HNX had already overwritten.
 - **Coupons are the initial ones.** Later resets of floating rates are not in the HNX tables.
 - **Public offerings have no credit-event data.**
@@ -105,8 +105,6 @@ The exact rules, and why they were chosen, are in the [data guide](docs/data_gui
 More in the [data guide](docs/data_guide.md#1-what-the-data-can-and-cannot-tell).
 
 ## Quick start
-
-You need Python 3.14 and Git. The commands are for the Windows Command Prompt.
 
 **1. Get the code**
 
@@ -119,11 +117,9 @@ cd vn-cbonds
 
 ```bat
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\activate        # on macOS, Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
-
-On macOS or Linux, the second command is `source .venv/bin/activate`.
 
 **3. Download the data from HNX, VSDC and VBMA**
 
