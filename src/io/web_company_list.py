@@ -1,7 +1,7 @@
 """Scraper: list of issuers (Danh sách doanh nghiệp) on cbonds.hnx.vn -> data/staging/company_list.csv.
 
 Run with raw capture through:  python run.py pull-hnx company_list
-(author: San Luong, 2026-11-22; the fetching is in web_list_page.py, the parsing in src/transform/hnx_html.py)
+The fetching is in web_list_page.py, the parsing in src/transform/hnx_html.py.
 """
 from src import paths
 from src.io.web_list_page import fetch_list

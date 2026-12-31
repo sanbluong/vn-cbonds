@@ -2,7 +2,7 @@
 -> data/staging/news_periodic.csv, news_irregular.csv, news_other.csv.
 
 Run with raw capture through:  python run.py pull-hnx news_list
-(author: San Luong, 2026-11-23; parsing moved to src/transform/hnx_html.py since)
+The parsing is in src/transform/hnx_html.py.
 """
 import os
 

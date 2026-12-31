@@ -2,7 +2,7 @@
 
 Run only through `python run.py pull-public vsdc` (src/steps/pull_public.py), which hands in a
 RawSession on raw/public/: every answer is kept byte for byte and logged in raw/public/manifest.csv.
-This module writes no other file; the pages are read later from raw/public/ (step 2 of the plan).
+This module writes no other file; the pages are read later from raw/public/ by parse-public.
 
 One run = the list page (token), every list page of bond type 5, then the detail page of every bond in that
 list (unless --list-only). PAUSE seconds between requests. Any answer other than 200 stops the run (the run

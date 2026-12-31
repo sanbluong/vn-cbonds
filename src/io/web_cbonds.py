@@ -3,7 +3,7 @@ cbonds.hnx.vn -> data/staging/release.csv, repurchase.csv, conversion.csv, warra
 Update mode by default (last N days merged into the existing CSV); --full refetches everything.
 
 Run with raw capture through:  python run.py pull-hnx cbonds [--full] [--days=N]
-(author: San Luong, 2026-11-22; parsing moved to src/transform/hnx_html.py since)
+The parsing is in src/transform/hnx_html.py.
 """
 import os, sys
 

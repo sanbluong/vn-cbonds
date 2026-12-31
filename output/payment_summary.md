@@ -1,48 +1,54 @@
 # Payments due and credit events (data to 2026-12-30)
 
-Written by `python run.py build-payment-ledger`. One payment = one coupon or principal of one bond. A payment has a credit event (`credit_event`) when the principal was extended instead of repaid, when a late-payment notice was posted (`late_notice`), or when a later payment after a delay was reported (`late_update`). `late_status` (payment reports filed as late) is counted apart, because these reports also cover payments made on time.
+Private placements only. Written by `python run.py build-payment-ledger`. One payment = one coupon or principal of one bond. A payment has a credit event when:
 
-Notices that name a bond and were matched to a payment: 1,462 of 2,011. Not matched, by reason: no_payment_in_window: 432; bond_not_in_schedule: 117.
+- the bond was **extended**, or a notice announced an extension;
+- a notice says it was **late**, or was **paid after a delay**;
+- the **payment method was changed**, for example to property instead of cash.
+
+One payment can have several of these. **General reports** on the payment situation are counted apart and are not a credit event, because they also cover payments made on time.
+
+Notices that name a bond and were matched to a payment: 1,462 of 2,011. Not matched: no payment due near the notice (432); bond has no payment calendar (117).
 
 ## 1. Payments due, by year
 
-`rate_excl_top5_issuers` leaves out the five issuers with the most bonds in a credit event (Công ty cổ phần đầu tư phát triển bất động sản TNR holdings Việt Nam; CTCP Bất động sản Hano-vid; CTCP bất động sản Mỹ; Công ty Cổ phần đầu tư và cho thuê tài sản TNL; Công ty Cổ phần Tập đoàn Sovico).
+A few issuers extend whole series of bonds at once. The last rate leaves out the five issuers with the most bonds in a credit event: CTCP Đầu Tư Phát Triển Bất Động Sản TNR Holdings Việt Nam; CTCP Bất Động Sản Hano - Vid; CTCP Bất Động Sản Mỹ; CTCP Đầu Tư và Cho Thuê Tài Sản TNL; CTCP Tập Đoàn Sovico.
 
-| year | payments | bonds | extended | late_notice | late_update | late_status | credit_event | credit_event_rate | rate_excl_top5_issuers |
-|---|---|---|---|---|---|---|---|---|---|
-| 2019 | 1269 | 889 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% |
-| 2020 | 4346 | 2564 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% |
-| 2021 | 7575 | 3592 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% |
-| 2022 | 8529 | 3894 | 2 | 11 | 0 | 8 | 12 | 0.1% | 0.2% |
-| 2023 | 6489 | 3214 | 19 | 209 | 0 | 41 | 272 | 4.2% | 4.7% |
-| 2024 | 4558 | 2481 | 55 | 131 | 10 | 50 | 216 | 4.7% | 4.8% |
-| 2025 | 4458 | 2353 | 447 | 94 | 18 | 68 | 559 | 12.5% | 3.5% |
-| 2026 | 3447 | 2105 | 21 | 29 | 5 | 52 | 70 | 2.0% | 2.5% |
+| Year | Payments due | Bonds | Extended | Late | Paid after a delay | Method changed | With a credit event | Rate | Rate without the top 5 issuers | General reports |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2019 | 1,269 | 889 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 0 |
+| 2020 | 4,346 | 2,564 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 0 |
+| 2021 | 7,575 | 3,592 | 0 | 0 | 0 | 0 | 0 | 0.0% | 0.0% | 0 |
+| 2022 | 8,529 | 3,894 | 2 | 11 | 0 | 0 | 12 | 0.1% | 0.2% | 8 |
+| 2023 | 6,489 | 3,214 | 72 | 209 | 0 | 5 | 272 | 4.2% | 4.7% | 41 |
+| 2024 | 4,558 | 2,481 | 87 | 131 | 10 | 14 | 216 | 4.7% | 4.8% | 50 |
+| 2025 | 4,458 | 2,353 | 467 | 94 | 18 | 6 | 559 | 12.5% | 3.5% | 68 |
+| 2026 | 3,447 | 2,105 | 39 | 29 | 5 | 1 | 70 | 2.0% | 2.5% | 52 |
 
-## 2. Bonds with their FIRST credit event in the year
+## 2. Bonds with their first credit event in the year
 
-`bonds_at_risk` = bonds outstanding at some time in the year without an earlier credit event.
+Bonds at risk = bonds outstanding at some time in the year without an earlier credit event.
 
-| year | bonds_at_risk | first_credit_event | rate |
+| Year | Bonds at risk | First credit event | Rate |
 |---|---|---|---|
-| 2019 | 1592 | 0 | 0.0% |
-| 2020 | 3727 | 0 | 0.0% |
-| 2021 | 4670 | 0 | 0.0% |
-| 2022 | 4636 | 12 | 0.3% |
-| 2023 | 4113 | 277 | 6.7% |
-| 2024 | 3392 | 118 | 3.5% |
-| 2025 | 3285 | 475 | 14.5% |
-| 2026 | 2758 | 21 | 0.8% |
+| 2019 | 1,592 | 0 | 0.0% |
+| 2020 | 3,727 | 0 | 0.0% |
+| 2021 | 4,670 | 0 | 0.0% |
+| 2022 | 4,636 | 12 | 0.3% |
+| 2023 | 4,113 | 277 | 6.7% |
+| 2024 | 3,392 | 118 | 3.5% |
+| 2025 | 3,285 | 475 | 14.5% |
+| 2026 | 2,758 | 21 | 0.8% |
 
 ## 3. By sector (payments due from 2023)
 
-| sector | payments | bonds | credit_event | rate |
+| Sector | Payments due | Bonds | With a credit event | Rate |
 |---|---|---|---|---|
-| Real estate | 8478 | 1701 | 901 | 10.6% |
-| Banks | 3207 | 1543 | 0 | 0.0% |
-| Manufacturing | 2143 | 357 | 75 | 3.5% |
-| Other activities | 2109 | 495 | 71 | 3.4% |
-| Trade & services | 1529 | 352 | 33 | 2.2% |
+| Real estate | 8,478 | 1,701 | 901 | 10.6% |
+| Banks | 3,207 | 1,543 | 0 | 0.0% |
+| Manufacturing | 2,143 | 357 | 75 | 3.5% |
+| Other activities | 2,109 | 495 | 71 | 3.4% |
+| Trade & services | 1,529 | 352 | 33 | 2.2% |
 | Securities | 683 | 129 | 0 | 0.0% |
 | Construction | 630 | 91 | 27 | 4.3% |
 | Energy | 173 | 24 | 10 | 5.8% |
@@ -51,31 +57,31 @@ Notices that name a bond and were matched to a payment: 1,462 of 2,011. Not matc
 
 914 of 7,037 bonds.
 
-| first_event | count |
+| First event | Bonds |
 |---|---|
-| extended | 705 |
-| late_notice | 197 |
-| pay_change | 12 |
+| Extension | 705 |
+| Late payment | 197 |
+| Change of payment method | 12 |
 
 ### Issuers with the most bonds in a credit event
 
-| issuer | bonds | events |
+| Issuer | Bonds | Payments with a credit event |
 |---|---|---|
-| Công ty cổ phần đầu tư phát triển bất động sản TNR holdings Việt Nam | 140 | 140 |
-| CTCP Bất động sản Hano-vid | 120 | 120 |
-| CTCP bất động sản Mỹ | 110 | 110 |
-| Công ty Cổ phần đầu tư và cho thuê tài sản TNL | 80 | 80 |
-| Công ty Cổ phần Tập đoàn Sovico | 58 | 58 |
-| Công ty Cổ phần Tập đoàn Đầu tư Địa ốc No Va | 34 | 58 |
-| Công ty cổ phần Dịch vụ - Thương mại Thành phố Hồ Chí Minh | 20 | 100 |
+| CTCP Đầu Tư Phát Triển Bất Động Sản TNR Holdings Việt Nam | 140 | 140 |
+| CTCP Bất Động Sản Hano - Vid | 120 | 120 |
+| CTCP Bất Động Sản Mỹ | 110 | 110 |
+| CTCP Đầu Tư và Cho Thuê Tài Sản TNL | 80 | 80 |
+| CTCP Tập Đoàn Sovico | 58 | 58 |
+| CTCP Tập Đoàn Đầu Tư Địa Ốc No Va | 34 | 58 |
+| CTCP Dịch Vụ - Thương Mại Thành Phố Hồ Chí Minh | 20 | 100 |
 | CTCP Hưng Thịnh Land | 19 | 39 |
-| CTCP ĐỊA ỐC PHÚ LONG | 18 | 18 |
-| Tổng Công ty Cổ phần Thương mại Xây dựng | 13 | 13 |
-| CÔNG TY CỔ PHẦN ĐIỆN MẶT TRỜI TRUNG NAM | 12 | 28 |
-| Công ty cổ phần Sovico | 11 | 11 |
+| CTCP Địa Ốc Phú Long | 18 | 18 |
+| Tổng CTCP Thương Mại Xây Dựng | 13 | 13 |
+| CTCP Điện Mặt Trời Trung Nam | 12 | 28 |
+| CTCP Sovico | 11 | 11 |
 | Công ty TNHH Saigon Glory | 10 | 15 |
-| Công ty TNHH Điện mặt trời Trung Nam Thuận Nam | 7 | 7 |
-| CTCP Dịch vụ Giải trí Hưng Thịnh Quy Nhơn | 5 | 15 |
+| Công ty TNHH Điện Mặt Trời Trung Nam Thuận Nam | 7 | 7 |
+| CTCP Dịch Vụ Giải Trí Hưng Thịnh Quy Nhơn | 5 | 15 |
 
 ## Limits
 

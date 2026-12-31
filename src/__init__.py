@@ -1,4 +1,4 @@
-"""hnx: HNX Cbonds data pipeline. Layers and paths: src/paths.py; entry point: run.py."""
+"""Vietnam corporate-bond data pipeline. Layers and paths: src/paths.py; entry point: run.py."""
 import sys
 
 # Print Vietnamese also when the output goes to a file or a pipe (Windows then defaults to cp1252)

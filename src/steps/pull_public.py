@@ -70,7 +70,7 @@ def dry_run(src, passed, manifest=None):
         print("  sends: 1 GET of the list page (token), the list pages of bond type 5 (10 rows each), "
               + ("no detail page (--list-only)" if "--list-only" in passed else "1 GET per bond detail page"))
         if n is None:
-            print("  last run: none in raw/public/manifest.csv; on 20/12/2026 the list had 212 bonds: "
+            print("  last run: none in raw/public/manifest.csv; on 2026-12-20 the list had 212 bonds: "
                   "1 + 22 + 212 = 235 requests")
         else:
             g, s, d = plan(n, "--list-only" in passed)

@@ -70,7 +70,9 @@ def main():
                                         ended, dict(zip(code, m["bond_code"])),
                                         set(th.loc[th["change"].eq("extension"), "bond_code"].map(norm_code)))
     write_csv(led[COLUMNS], P.LEDGER, quiet=True)
-    write_text(P.PAYMENT_SUMMARY, summary(led, bonds, notes, unmapped, asof))
+    # the summary shows the standard issuer names; the ledger rules above read the names as HNX writes them
+    issuer = led["code"].map(dict(zip(code, m["issuer"]))).fillna(led["issuer"])
+    write_text(P.PAYMENT_SUMMARY, summary(led.assign(issuer=issuer), bonds, notes, unmapped, asof))
     print(f"as of {asof} | -> {P.rel(P.LEDGER)}: {len(led)} rows, {len(bonds)} bonds")
     print(led.groupby(["event_type", "in_force"]).size().to_string())
     ex = led.attrs.get("extensions_excluded", [])

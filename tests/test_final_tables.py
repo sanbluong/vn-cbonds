@@ -27,6 +27,7 @@ def test_ledger_notices_and_attach():
 def test_summary_helpers():
     assert S.pct(1, 4) == "25.0%" and S.pct(1, 0) == "-"
     assert S.md(pd.DataFrame({"a": [1], "b": ["x"]})) == "| a | b |\n|---|---|\n| 1 | x |"
+    assert S.md(pd.DataFrame({"year": [2024], "payments": [1234]})) == "| Year | Payments due |\n|---|---|\n| 2024 | 1,234 |"
 
 
 def test_master_helpers():
