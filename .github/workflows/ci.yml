@@ -36,7 +36,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
       - name: Install packages
-        run: python -m pip install --only-binary :all: -r requirements.txt "ruff==${{ env.RUFF_VERSION }}"
+        run: >-
+          python -m pip install --only-binary :all: -r requirements.txt "ruff==${{ env.RUFF_VERSION }}"
       - name: Lint (likely bugs only, not style)
         run: python -m ruff check --select E9,F --ignore F401,F541,F841 src tests tools run.py
       - name: Test
@@ -60,7 +61,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           package-manager-cache: false # the page has no npm packages
       - name: Install packages
-        run: python -m pip install --only-binary :all: -r requirements.txt
+        run: >-
+          python -m pip install --only-binary :all: -r requirements.txt
       - name: Test the page script (every test must run; none may be skipped)
         shell: bash
         run: |
