@@ -7,17 +7,17 @@ one interactive dashboard: how much is outstanding, who issued it, when it falls
 
 ## About this project
 
-The Hanoi Stock Exchange (HNX) publishes data on privately placed corporate bonds as separate web tables. They cannot be analysed
-as they are:
+Data on Vietnamese corporate bonds are spread over three sources: the Hanoi Stock Exchange (HNX) for private placements, and the
+securities depository (VSDC) and the bond market association (VBMA) for public offerings. They cannot be analysed as they are:
 
-- **Typing errors.** A coupon of 5.20% is entered as 520; a tenor of 2,577 days as 2,577 years.
-- **Overwritten history.** When a bond is extended, the new maturity date replaces the old one, so the extension disappears.
-- **No default flag.** Late payments are only announced in the titles of thousands of Vietnamese news notices.
-- **No time series.** The bond list shows today's balance, not last year's.
+- **No common format.** The data come as web tables, web pages and PDF reports. The same bond can have different codes and amounts.
+- **Typing errors.** A coupon of 5.20% is entered as 520.
+- **Overwritten history.** When a bond is extended, HNX replaces the old maturity date with the new one.
+- **No default flag.** Late payments are only announced in the titles of HNX news notices.
+- **No time series.** The bond lists show today's balance, not last year's.
 
-This project rebuilds the missing parts: a master table of bonds, a payment ledger with credit events, and a monthly panel of
-outstanding balances that reconciles to the exchange's own totals. It then adds the bonds offered to the public, so that the whole
-market can be seen in one place.
+This project cleans and matches the three sources, then rebuilds what is missing: a master table of bonds, monthly outstanding
+balances, and a payment ledger with credit events for private placements. The whole market can then be seen in one place.
 
 ## Data
 
