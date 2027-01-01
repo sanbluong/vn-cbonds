@@ -1,7 +1,7 @@
 """Bond x month roll-forward built from HNX events, with every break recorded.
 
 Inputs (HNX tables only; nothing borrowed from other bonds):
-  data/final/bond_master.csv          bond list fields: sector, group_name, currency, face value,
+  data/final/private_bond_master.csv  bond list fields: sector, group_name, currency, face value,
                                       issue date, issued and outstanding value at the as-of date
   data/staging/release.csv            issuance results: quantity issued, rate type (rate_type)
   data/staging/repurchase(_intl).csv  buybacks: date, quantity bought, quantity left after it
@@ -9,7 +9,7 @@ Inputs (HNX tables only; nothing borrowed from other bonds):
   data/staging/bond_list.csv          investor_type (offer type) and the as-of quantity
 
 Outputs:
-  data/final/bond_month.parquet       one row per bond x month, from the issue month to the month
+  data/final/private_bond_month.parquet       one row per bond x month, from the issue month to the month
                                       the bond is settled, or the as-of month
   data/qa/rollforward_breaks.csv      every row whose identity needed a break, with the reason
 

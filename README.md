@@ -50,10 +50,10 @@ Built by the pipeline in `data/final/`:
 
 | Table | One row is |
 |---|---|
-| `bond_master.csv` | A private placement: issuer, group, sector, terms, balance, how it ended |
+| `private_bond_master.csv` | A private placement: issuer, group, sector, terms, balance, how it ended |
 | `terms_history.csv` | A maturity date seen for a bond, which shows the extensions |
 | `payment_ledger.csv` | A payment due, with late payments, extensions and changes of payment method |
-| `bond_month.parquet` | A bond in a month: opening balance, issued, bought back, matured, closing balance |
+| `private_bond_month.parquet` | A bond in a month: opening balance, issued, bought back, matured, closing balance |
 | `public_bond_master.csv` | A public offering: issuer, sector, terms, balance |
 | `market_bond_month.parquet` | A bond in a month, private placements and public offerings together |
 

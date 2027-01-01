@@ -10,9 +10,9 @@ Steps of a rebuild, in order (no network; they read raw/, data/staging/ and data
     clean-hnx               correct typos of the HNX tables       data/interim/*_clean.csv
     classify-news           label the notices by their titles     data/interim/news_classified.csv
     map-issuers             issuer and group of each bond         data/interim/issuer_map.csv
-    build-bond-master       one row per bond, maturity versions   data/final/bond_master.csv, terms_history.csv
+    build-bond-master       one row per bond, maturity versions   data/final/private_bond_master.csv, terms_history.csv
     build-payment-ledger    one row per payment due               data/final/payment_ledger.csv, output/payment_summary.md
-    build-bond-month        one row per bond and month            data/final/bond_month.parquet
+    build-bond-month        one row per bond and month            data/final/private_bond_month.parquet
     check-tables            compare the tables with each other    data/qa/check_stock_flow.csv
     track-late-payments     when each bond was late               data/interim/late_periods.csv, data/manual/late_status.csv
 

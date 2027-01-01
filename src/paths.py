@@ -101,9 +101,9 @@ ISSUER_MAP = interim("issuer_map.csv")
 # ---- final
 LEDGER = os.path.join(FINAL, "payment_ledger.csv")            # one row per payment due, with what happened
 PAYMENT_SUMMARY = os.path.join(OUTPUT, "payment_summary.md")   # rates by year, sector and issuer
-BOND_MASTER = os.path.join(FINAL, "bond_master.csv")  # one row per bond
+BOND_MASTER = os.path.join(FINAL, "private_bond_master.csv")  # one row per bond
 TERMS_HISTORY = os.path.join(FINAL, "terms_history.csv")   # maturity versions per bond (step build-bond-master)
-BOND_MONTH = os.path.join(FINAL, "bond_month.parquet")     # one row per bond x month
+BOND_MONTH = os.path.join(FINAL, "private_bond_month.parquet")     # one row per bond x month
 
 # ---- the dashboard page
 DASHBOARD = os.path.join(OUTPUT, "dashboard.html")

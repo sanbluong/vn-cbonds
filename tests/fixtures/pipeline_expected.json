@@ -63,7 +63,7 @@
     "data/interim/conversion_intl_clean.csv"
    ],
    "outputs": [
-    "data/final/bond_master.csv",
+    "data/final/private_bond_master.csv",
     "data/final/terms_history.csv"
    ]
   },
@@ -77,7 +77,7 @@
     "data/interim/news_classified.csv",
     "raw/manifest.csv",
     "data/staging/company_list.csv",
-    "data/final/bond_master.csv"
+    "data/final/private_bond_master.csv"
    ],
    "outputs": [
     "data/final/payment_ledger.csv",
@@ -87,7 +87,7 @@
   "build-bond-month": {
    "args": [],
    "inputs": [
-    "data/final/bond_master.csv",
+    "data/final/private_bond_master.csv",
     "data/interim/bond_list_clean.csv",
     "data/interim/release_clean.csv",
     "data/interim/repurchase_clean.csv",
@@ -96,7 +96,7 @@
     "raw/manifest.csv"
    ],
    "outputs": [
-    "data/final/bond_month.parquet",
+    "data/final/private_bond_month.parquet",
     "data/qa/rollforward_breaks.csv"
    ]
   },
@@ -104,9 +104,9 @@
    "args": [],
    "inputs": [
     "data/final/payment_ledger.csv",
-    "data/final/bond_master.csv",
+    "data/final/private_bond_master.csv",
     "data/final/terms_history.csv",
-    "data/final/bond_month.parquet",
+    "data/final/private_bond_month.parquet",
     "data/interim/news_classified.csv",
     "data/interim/repurchase_clean.csv",
     "data/interim/repurchase_intl_clean.csv",
@@ -120,7 +120,7 @@
    "args": [],
    "inputs": [
     "data/final/payment_ledger.csv",
-    "data/final/bond_master.csv",
+    "data/final/private_bond_master.csv",
     "data/interim/news_classified.csv",
     "data/interim/repurchase_clean.csv",
     "data/manual/late_status.csv",
@@ -191,7 +191,7 @@
   "combine-market": {
    "args": [],
    "inputs": [
-    "data/final/bond_month.parquet",
+    "data/final/private_bond_month.parquet",
     "data/final/public_bond_month.parquet",
     "data/final/public_bond_master.csv"
    ],
@@ -203,8 +203,8 @@
   "build-dashboard": {
    "args": [],
    "inputs": [
-    "data/final/bond_master.csv",
-    "data/final/bond_month.parquet",
+    "data/final/private_bond_master.csv",
+    "data/final/private_bond_month.parquet",
     "data/final/payment_ledger.csv",
     "data/interim/news_classified.csv",
     "raw/manifest.csv",

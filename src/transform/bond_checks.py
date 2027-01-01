@@ -1,4 +1,4 @@
-"""Checks of data/final/bond_master.csv against sources it was NOT built from.
+"""Checks of data/final/private_bond_master.csv against sources it was NOT built from.
 
 1. Stock-flow reconciliation, per bond: outstanding (bond list) should equal
        issued quantity - quantity repurchased (repurchase + repurchase_intl, rows not "Hết hiệu lực")

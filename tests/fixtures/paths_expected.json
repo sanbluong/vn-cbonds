@@ -1,8 +1,8 @@
 {
  "BOND_LIST": "data/staging/bond_list.csv",
  "BOND_LIST_CLEAN": "data/interim/bond_list_clean.csv",
- "BOND_MASTER": "data/final/bond_master.csv",
- "BOND_MONTH": "data/final/bond_month.parquet",
+ "BOND_MASTER": "data/final/private_bond_master.csv",
+ "BOND_MONTH": "data/final/private_bond_month.parquet",
  "CHECK_STOCK_FLOW": "data/qa/check_stock_flow.csv",
  "COMPANY_LIST": "data/staging/company_list.csv",
  "CONVERSION": "data/staging/conversion.csv",

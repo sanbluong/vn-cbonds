@@ -1,7 +1,7 @@
 """Step 'track-late-payments': when each bond was late on a payment, from the notices and from the answers of a person where the
 notices do not tell (rules in src/transform/payment_ledger.py: late_spells, and src/transform/late_status.py).
 
-Input : data/final/payment_ledger.csv, bond_master.csv, data/interim/news_classified.csv, repurchase_clean.csv
+Input : data/final/payment_ledger.csv, private_bond_master.csv, data/interim/news_classified.csv, repurchase_clean.csv
         data/manual/late_status.csv     one row per bond: status (late / paid / same), date, remaining_bn, note by hand
 Output: data/interim/late_periods.csv   one row per late period (the dashboard reads it)
         data/manual/late_status.csv     the questions for a person: a row for each bond whose state later news may change

@@ -1,7 +1,7 @@
 """Step 'build-dashboard': the market dashboard, one self-contained HTML page in English (VND, HNX data only).
 Data in src/report/dashboard_data.py; page template and Chart.js in src/report/.
 
-Input : data/final/bond_master.csv, bond_month.parquet, payment_ledger.csv (dates of the credit events),
+Input : data/final/private_bond_master.csv, private_bond_month.parquet, payment_ledger.csv (dates of the credit events),
         data/interim/news_classified.csv (titles of late-payment notices), raw/manifest.csv (date of the HNX data = the last bond list fetch)
         data/final/public_bond_master.csv, market_bond_month.parquet, data/qa/market_overlap.csv (the Market
         selector: public offerings, whole market; left out when missing), vsdc_bond_list.csv (date of the VSDC data),

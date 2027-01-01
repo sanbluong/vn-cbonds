@@ -2,7 +2,7 @@
 src/steps/build_dashboard.py, the page template and Chart.js are in src/report/).
 
 Reads the tables built from HNX only:
-  bond_month.parquet   bond x month stock and flows        bond_master.csv   issue rate, tenor, issuer, group
+  private_bond_month.parquet   bond x month stock and flows        private_bond_master.csv   issue rate, tenor, issuer, group
   payment_ledger.csv           dates of every credit event (via the step: src/transform/ledger.credit_event_dates)
   news_classified      late-payment notices: titles (principal, coupon or both; via the step)
 

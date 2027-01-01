@@ -6,7 +6,7 @@ Conventions: dates are `YYYY-MM-DD`; values are in the bond's own currency (not 
 stated by the source". Company names, titles and status texts stay in Vietnamese; the guide has a
 [glossary](data_guide.md#5-glossary).
 
-## `data/final/bond_master.csv`
+## `data/final/private_bond_master.csv`
 
 One row per private placement on HNX. Key: `bond_code`.
 
@@ -59,7 +59,7 @@ One row per payment due.
 | `credit_event` | True when the payment was extended, late or paid in another way |
 | `note` | For a notice that fits no payment: which notice, and why |
 
-## `data/final/bond_month.parquet`
+## `data/final/private_bond_month.parquet`
 
 One row per bond and month, from the issue to the end of the bond. Key: `month`, `bond_code`.
 `market_bond_month.parquet` has the same columns for the whole market, plus `segment` (`private` or `public`).

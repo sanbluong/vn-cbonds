@@ -23,7 +23,7 @@ What the data can tell, how the terms are defined, how the tables are built, and
   comparable with later ones.
 - **Offering results start in 2021.** The rate type (fixed, floating, mixed) is therefore missing for most older bonds: about 6% of
   outstanding VND value.
-- **Buybacks before 2021 are thinly covered.** The missing amounts are shown as breaks in `bond_month`, not hidden.
+- **Buybacks before 2021 are thinly covered.** The missing amounts are shown as breaks in `private_bond_month`, not hidden.
 - **Actual coupons after a reset are not available.** The dashboard uses the initial coupon.
 - **Credit ratings** exist for about 1% of the bonds.
 
@@ -100,7 +100,7 @@ takes the worst status of its bonds.
 
 ## 3. How the tables are built and checked
 
-### Bonds: `bond_master.csv`, `terms_history.csv`
+### Bonds: `private_bond_master.csv`, `terms_history.csv`
 
 - The bond list is read again from the stored pages and must equal the staging table, or the step stops.
 - Values are face value × quantity in the bond's own currency; nothing is converted.
@@ -116,7 +116,7 @@ takes the worst status of its bonds.
   notice belongs to the next payment.
 - A notice that fits no payment gets its own row, so no event is lost.
 
-### Monthly balances: `bond_month.parquet`
+### Monthly balances: `private_bond_month.parquet`
 
 - Each month: opening + issued − bought back − matured − break = closing.
 - `break_value` is the part HNX's own tables do not explain. It is booked in the month with the evidence, with a reason in
@@ -135,10 +135,10 @@ takes the worst status of its bonds.
 
 | Check | Rule |
 |---|---|
-| Last month | `bond_month` equals `bond_master`, by currency and bond, or the build stops |
+| Last month | `private_bond_month` equals `private_bond_master`, by currency and bond, or the build stops |
 | Stock and flow | Issued − bought back = outstanding for each bond. About 98% agree; every other bond is listed with a reason |
 | Extensions | Every extension notice must be visible in the ledger, or the build stops |
-| Dashboard | Totals equal `bond_master`; Python and JavaScript give the same indicators for every quarter |
+| Dashboard | Totals equal `private_bond_master`; Python and JavaScript give the same indicators for every quarter |
 | Self-test | Key results equal the recorded ones; a change must be recorded on purpose |
 | Raw files | Every stored page still has the hash in its name |
 

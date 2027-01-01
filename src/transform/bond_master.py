@@ -14,7 +14,7 @@ Inputs (all from HNX list tables or steps built on them):
                                      when the company stands alone)
 
 Output:
-  data/final/bond_master.csv         one row per bond (COLUMNS)
+  data/final/private_bond_master.csv one row per bond (COLUMNS)
 
 rate_type: HNX value only (release.csv, issues from 2021), blank where HNX gives none. How the payment
 calendar reads each bond's terms (inferred frequency, day count, flags) is not kept here: the ledger step

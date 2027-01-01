@@ -1,4 +1,4 @@
-"""Bond x month table of the public bonds (same columns as data/final/bond_month.parquet, plus end_basis).
+"""Bond x month table of the public bonds (same columns as data/final/private_bond_month.parquet, plus end_basis).
 
 From public_bond_master (one row per bond), the VSDC registration history and the VSDC notices:
   issued   issue month: issued_value (VSDC first registration x face value; VBMA value for VBMA-only bonds)
