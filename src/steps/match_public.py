@@ -30,12 +30,10 @@ def sides():
 
 
 def main():
-    import os
-
-    from src.io.tables import read_csv, write_csv
-    from src.transform.public_match import match
+    from src.io.tables import read_manual, write_csv
+    from src.transform.public_match import FIX_COLUMNS, match
     _, _, vs, vb = sides()
-    fixes = read_csv(P.PUBLIC_MATCHES) if os.path.exists(P.PUBLIC_MATCHES) else None
+    fixes = read_manual(P.PUBLIC_MATCHES, FIX_COLUMNS)
     links = match(vs, vb, fixes)
     write_csv(links, P.PUBLIC_MATCH)
     paired = links[links["match_tier"].ne("")]

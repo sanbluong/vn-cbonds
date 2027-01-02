@@ -10,7 +10,7 @@ BLANK = {"maturity_change": "", "currency": "VND"}
 
 
 def tables():
-    """The five tables quality_rules.table_errors() reads."""
+    """The tables quality_rules.table_errors() reads."""
     master = pd.DataFrame([{**BLANK, "bond_code": c, **x} for c, x in (
         ("LIVE1", {}), ("EXT1", {"maturity_change": "extend"}), ("LATE1", {}), ("DONE1", {}),
         ("PART1", {"maturity_change": "buyback"}), ("USD1", {"currency": "USD"}))])
@@ -23,8 +23,10 @@ def tables():
     public = pd.DataFrame({"bond_code": ["PUBV1", "PUBB1"], "month": "2026-12"})      # DONE1 is public too: kept private
     market = pd.concat([month[["bond_code", "month"]].assign(segment="private"), public.assign(segment="public")],
                        ignore_index=True)
+    issuers = pd.DataFrame({"bond_code": list(status), "group_name": ""})
+    news = pd.DataFrame({"file_ref_id": ["1", "2"], "label": ["payment_late", "extend"]})
     return {"bond_master": master, "bond_month": month, "terms_history": terms, "payment_ledger": ledger,
-            "market_bond_month": market}
+            "market_bond_month": market, "issuer_map": issuers, "news_classified": news}
 
 
 COMPANY = "CTCP Mẫu A"

@@ -24,6 +24,7 @@ WINDOW_DAYS = 120
 NAME_MIN = 0.5
 # Decided 2026-12-20: Vietnam Bank for Social Policies bonds (codes BVBS...) are government-guaranteed, not corporate
 EXCLUDE_PREFIXES = ("BVBS",)
+FIX_COLUMNS = ["kind", "vsdc_code", "vbma_row", "note"]      # data/manual/public_matches.csv
 MATCH_COLUMNS = ["vsdc_code", "vbma_row", "vbma_code", "match_tier", "used", "issue_days", "maturity_days",
                  "name_sim", "value_ratio", "note"]
 

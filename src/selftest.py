@@ -42,7 +42,7 @@ def metrics():
     m["bond_master.outstanding_bonds"] = int(bm["outstanding_value"].astype("int64").gt(0).sum())
     m["bond_master.outstanding_value_by_currency"] = {
         c: int(v) for c, v in bm.assign(v=bm["outstanding_value"].astype(int)).groupby("currency")["v"].sum().items()}
-    m["bond_master.groups"] = int(bm["group_name"].nunique())
+    m["bond_master.groups"] = int(bm.loc[bm["group_name"].ne(""), "group_name"].nunique())
     if os.path.exists(P.HNX_CORRECTIONS):
         from src.transform.hnx_columns import in_english
         from src.transform.hnx_corrections import states

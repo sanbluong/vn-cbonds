@@ -108,6 +108,7 @@
     "data/final/terms_history.csv",
     "data/final/private_bond_month.parquet",
     "data/interim/news_classified.csv",
+    "data/interim/issuer_map.csv",
     "data/interim/repurchase_clean.csv",
     "data/interim/repurchase_intl_clean.csv",
     "raw/manifest.csv"

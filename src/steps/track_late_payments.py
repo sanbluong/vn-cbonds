@@ -19,19 +19,18 @@ STEP = Step("track-late-payments",
 
 
 def main():
-    import os
     import sys
 
     from src.text import norm_code
     from src.io.manifest import snapshot_date
-    from src.io.tables import read_csv, write_csv
+    from src.io.tables import read_csv, read_manual, write_csv
     from src.transform import late_status as S
     from src.transform.payment_ledger import late_spells, load_notices
 
     asof = snapshot_date("bond_list").isoformat()
     led, news = read_csv(P.LEDGER), read_csv(P.NEWS_CLASSIFIED)
     notes = load_notices(news)
-    old = read_csv(P.LATE_STATUS) if os.path.exists(P.LATE_STATUS) else None
+    old = read_manual(P.LATE_STATUS, S.COLUMNS)
     asked_before = S.as_table(old)
     hand, errors = S.read(asked_before, asof, S.notice_ids(news))
     if errors:

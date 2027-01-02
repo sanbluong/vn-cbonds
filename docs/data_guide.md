@@ -127,7 +127,7 @@ takes the worst status of its bonds.
 ### Issuers and groups: `issuer_map.csv`
 
 - Issuer names are matched to the HNX company register after normalising their spelling. Each issuer has one standard name.
-- Groups are assigned by hand in `data/manual/issuers.csv`: 306 of 934 issuers belong to one of 74 groups. A link nobody has recorded is not
+- Groups are assigned by hand in `data/manual/issuers.csv`: 302 of 934 issuers belong to one of 70 groups. A link nobody has recorded is not
   visible.
 - Banks, securities companies and finance companies have no group. Each is shown on its own, also when one owns the other.
 
@@ -139,6 +139,7 @@ takes the worst status of its bonds.
 | Stock and flow | Issued − bought back = outstanding for each bond. About 98% agree; every other bond is listed with a reason |
 | Extensions | Every extension notice must be visible in the ledger, or the build stops |
 | Dashboard | Totals equal `private_bond_master`; Python and JavaScript give the same indicators for every quarter |
+| Tables | No repeated key, unknown value or bond missing from `private_bond_master`, or the build stops |
 | Self-test | Key results equal the recorded ones; a change must be recorded on purpose |
 | Raw files | Every stored page still has the hash in its name |
 

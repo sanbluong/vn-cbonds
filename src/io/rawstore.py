@@ -219,7 +219,3 @@ class RawStore:
         r = self.manifest.append(row)
         self.stats["logged"] += 1
         return r
-
-    def blob_ok(self, row):
-        """True if the manifest row points to a blob that exists on disk."""
-        return bool(row and row.get("path") and os.path.exists(self.abspath(row["path"])))

@@ -23,11 +23,9 @@ STEP = Step("clean-hnx",
 
 
 def main():
-    import os
-
-    from src.io.tables import read_csv, write_csv
+    from src.io.tables import read_csv, read_manual, write_csv
     from src.transform.hnx_columns import in_english
-    from src.transform.hnx_corrections import apply, bad_fixes, missing_columns, states, sync, with_principal_left
+    from src.transform.hnx_corrections import COLUMNS, apply, bad_fixes, missing_columns, states, sync, with_principal_left
 
     tables = {name: in_english(read_csv(src)) for name, (src, _) in P.HNX_CLEAN.items()}
     missing = missing_columns(tables)
@@ -35,7 +33,7 @@ def main():
         sys.exit("data/staging/: columns the pipeline reads are missing (HNX renamed or dropped them?); nothing "
                  "written:\n  " + "\n  ".join(missing) + "\nAdd the new names to src/transform/hnx_columns.py, or "
                  "update REQUIRED_COLUMNS and the code that reads them (src/transform/hnx_corrections.py).")
-    old = read_csv(P.HNX_CORRECTIONS) if os.path.exists(P.HNX_CORRECTIONS) else None
+    old = read_manual(P.HNX_CORRECTIONS, COLUMNS)
     from src.io.manifest import snapshot_date
     asof = f"{snapshot_date('bond_list'):%Y-%m-%d}"
     fixes, n_new, n_dropped = sync(old, tables, asof)

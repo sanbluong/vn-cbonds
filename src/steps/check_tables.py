@@ -7,6 +7,8 @@ writes its report to data/qa/; no other step reads it.
   B. bond_month: the as-of month equals bond_master per currency (the step fails if not)
   C. extension notices: every bond with one shows an extension in the ledger (the step fails if not, after
      writing the report A; uncovered_extension_bonds is also counted by the self-test)
+  D. repeated keys, unknown values and bonds missing from bond_master (rules: src/transform/quality_rules.py;
+     the step fails before it writes anything). market_bond_month is checked by combine-market, which builds it
 
 Usage:  python run.py check-tables
 """
@@ -14,7 +16,7 @@ from src import paths as P
 from src.step import Step
 
 STEP = Step("check-tables",
-            inputs=(P.LEDGER, P.BOND_MASTER, P.TERMS_HISTORY, P.BOND_MONTH, P.NEWS_CLASSIFIED,
+            inputs=(P.LEDGER, P.BOND_MASTER, P.TERMS_HISTORY, P.BOND_MONTH, P.NEWS_CLASSIFIED, P.ISSUER_MAP,
                     P.REPURCHASE_CLEAN, P.REPURCHASE_INTL_CLEAN, P.RAW_MANIFEST),
             outputs=(P.CHECK_STOCK_FLOW,))
 
@@ -51,14 +53,22 @@ def main():
     from src.io.manifest import snapshot_date
     from src.io.tables import read_csv, write_csv
     from src.transform.bond_checks import reconcile
+    from src.transform.quality_rules import table_errors
 
     os.makedirs(P.QA, exist_ok=True)
     asof = snapshot_date("bond_list")
     from src.transform.bond_master import contract_maturity
     master, terms = read_csv(P.BOND_MASTER), read_csv(P.TERMS_HISTORY)
+    ledger, news, months = read_csv(P.LEDGER), read_csv(P.NEWS_CLASSIFIED), pd.read_parquet(P.BOND_MONTH)
+    tables = {"bond_master": master, "bond_month": months, "terms_history": terms, "payment_ledger": ledger,
+              "issuer_map": read_csv(P.ISSUER_MAP), "news_classified": news}
+    broken = table_errors(tables)
+    if broken:
+        sys.exit("D. the built tables break a rule:\n  " + "\n  ".join(broken))
+    print(f"D. keys, known values and parent bonds: {len(tables)} tables, no error")
     end = contract_maturity(master, terms)
 
-    miss = uncovered_extension_bonds(asof, master, terms, read_csv(P.LEDGER), read_csv(P.NEWS_CLASSIFIED))
+    miss = uncovered_extension_bonds(asof, master, terms, ledger, news)
     print(f"C. extension notices the ledger does not show as an extension: {len(miss)} bonds (expected 0)")
 
     master["contract_maturity"] = end
@@ -71,7 +81,7 @@ def main():
     print("   invariants: " + ", ".join(f"{k} {v}" for k, v in flags.items()))
 
     from src.transform.bond_month import with_master
-    errors = asof_month_errors(with_master(pd.read_parquet(P.BOND_MONTH), master), master, pd.Timestamp(asof))
+    errors = asof_month_errors(with_master(months, master), master, pd.Timestamp(asof))
     if errors:
         sys.exit("B. as-of month check FAILED:\n  " + "\n  ".join(errors))
     print(f"B. as-of month {asof:%Y-%m} of bond_month = bond_master per currency")

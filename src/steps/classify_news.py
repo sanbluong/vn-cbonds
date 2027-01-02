@@ -35,16 +35,16 @@ def previous_labels(path):
 
 
 def main():
-    import os
     import sys
 
     import pandas as pd
 
-    from src.io.tables import read_csv, write_csv
+    from src.io.tables import read_csv, read_manual, write_csv
     from src.transform import news_rules as N
     from src.transform.hnx_columns import in_english
 
     pd.set_option("display.width", 250, "display.max_rows", 300, "display.max_colwidth", 90)
+    before = read_manual(P.NEWS_LABELS, N.LABEL_COLUMNS)
     frames = []
     for src, path in P.NEWS_LISTS.items():
         d = in_english(read_csv(path))
@@ -56,9 +56,7 @@ def main():
     df = N.classify(df)
     N.print_summary(df, old)
 
-    hand = None
-    if os.path.exists(P.NEWS_LABELS):
-        hand = N.check_labels(df, read_csv(P.NEWS_LABELS))
+    hand = None if before is None else N.check_labels(df, before)
     if hand is None or "--new-labels" in sys.argv:
         hand = N.check_labels(df, N.new_labels(df, hand))
     table, added = N.queue_labels(df, hand)
@@ -69,9 +67,6 @@ def main():
     write_csv(df[N.OUT_COLS], P.NEWS_CLASSIFIED, quiet=True)
     print(f"\n-> {P.rel(P.NEWS_CLASSIFIED)} ({len(df)} rows, {len(N.OUT_COLS)} columns)")
 
-    before = None
-    if os.path.exists(P.NEWS_LABELS):
-        before = read_csv(P.NEWS_LABELS)
     if before is None or list(before.columns) != N.LABEL_COLUMNS or not before.equals(table.astype(str)):
         write_csv(table, P.NEWS_LABELS, quiet=True)
         print(f"-> {P.rel(P.NEWS_LABELS)} written ({len(table)} rows, {added} new)")

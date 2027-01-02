@@ -1,10 +1,10 @@
 """Reading and writing the project's CSV tables.
 
-Three read flavours exist in the pipeline and give different results for blank cells, so each
+Two read flavours exist in the pipeline and give different results for blank cells, so each
 call site keeps the one it always used:
     read_csv(path)        text, blanks as ''   (na=True: blanks as NaN), UTF-8 with BOM
     read_csv_nan(path)    text, blanks as NaN, UTF-8 with BOM
-    read_csv_plain(path)  text, blanks as NaN, pandas' default encoding handling
+A hand-made table is read with read_manual(path, columns): the step stops when a column is missing.
 Every output file is written through write_csv / write_parquet / write_text: to a temporary file first,
 then swapped in.
 """
@@ -26,9 +26,17 @@ def read_csv_nan(path):
     return pd.read_csv(path, dtype=str, encoding="utf-8-sig")
 
 
-def read_csv_plain(path):
-    """Every column as text, blanks as NaN, no explicit encoding."""
-    return pd.read_csv(path, dtype=str)
+def read_manual(path, columns):
+    """A hand-made table (data/manual/) as read_csv gives it, None when there is no file. Stops when one of `columns` is
+    missing: read as blank, the answers of that column would be lost without a word."""
+    if not os.path.exists(path):
+        return None
+    table = read_csv(path)
+    missing = [c for c in columns if c not in table.columns]
+    if missing:
+        sys.exit(f"{paths.rel(path)}: missing column(s) {', '.join(missing)}. Put them back in the first line of the "
+                 "file, then run again (data/manual/README.md).")
+    return table
 
 
 def _replace(path, write):

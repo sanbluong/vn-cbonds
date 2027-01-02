@@ -257,7 +257,7 @@ def test_a_wrong_hand_row_stops_the_step(tmp_path, monkeypatch, cells, stops):
     from src.io import manifest, tables
     from src.steps import track_late_payments
     from src.transform import payment_ledger
-    row = {"bond_code": "AAA", "issuer": "X", "maturity_date": "2024-01-01", "news": "", "status": "paid",
+    row = {"bond_code": "AAA", "issuer": "X", "maturity_date": "2024-01-01", "question": "", "news": "", "status": "paid",
            "date": "2024-06-01", "remaining_bn": "", "note": "", **cells}
     hand, periods = str(tmp_path / "late_status.csv"), str(tmp_path / "late_periods.csv")
     pd.DataFrame([row]).to_csv(hand, index=False, encoding="utf-8-sig")

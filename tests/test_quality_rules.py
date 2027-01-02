@@ -30,11 +30,19 @@ def test_good_tables_have_no_error():
     ("bond_master", lambda d: d.assign(currency="EUR"), "bond_master.currency: value(s) not in the list"),
     ("market_bond_month", lambda d: d.assign(segment="other"), "market_bond_month.segment"),
     ("payment_ledger", lambda d: d.assign(bond_code="NOBODY"), "payment_ledger: 1 bond(s) not in bond_master: NOBODY"),
+    ("issuer_map", lambda d: pd.concat([d, d.head(1)]), "issuer_map: 1 repeated key(s): LIVE1"),
+    ("news_classified", lambda d: pd.concat([d, d.head(1)]), "news_classified: 1 repeated key(s): 1"),
 ])
 def test_table_errors(table, change, why):
     t = S.tables()
     t[table] = change(t[table])
     assert any(why in e for e in R.table_errors(t))
+
+
+def test_every_rule_has_a_sample_and_a_table_can_be_checked_alone():
+    t = S.tables()
+    assert set(t) == set(R.TABLE_RULES)
+    assert R.table_errors({"market_bond_month": t["market_bond_month"].assign(segment="other")})
 
 
 # ---------------------------------------------------------------- the list for a person

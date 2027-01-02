@@ -20,13 +20,13 @@ STEP = Step("map-issuers",
 
 def main():
     import datetime
-    import os
 
-    from src.io.tables import read_csv, write_csv
+    from src.io.tables import read_csv, read_manual, write_csv
     from src.transform.hnx_columns import in_english
     from src.transform.issuer_map import build
+    from src.transform.issuer_table import COLUMNS
 
-    old = read_csv(P.ISSUERS) if os.path.exists(P.ISSUERS) else None
+    old = read_manual(P.ISSUERS, COLUMNS)
     em, companies = build(in_english(read_csv(P.COMPANY_LIST)), read_csv(P.BOND_LIST_CLEAN), old,
                           f"new on {datetime.date.today():%Y-%m-%d}: check the name, fill group_name")
     write_csv(em, P.ISSUER_MAP)

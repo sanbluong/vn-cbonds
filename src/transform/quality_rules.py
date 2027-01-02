@@ -1,5 +1,5 @@
 """Rules on the built tables (pure): what makes a table wrong, when private placements and public offerings may be added
-together, and what still waits for a person. Used by the steps update and build-dashboard."""
+together, and what still waits for a person. Used by the steps check-tables, combine-market, build-dashboard and update."""
 from dataclasses import dataclass
 from datetime import date
 from enum import Enum
@@ -42,6 +42,8 @@ TABLE_RULES = {
     "bond_month": {"key": ("bond_code", "month"), "enums": {"status": MONTH_STATUS}, "parent": "bond_master"},
     "terms_history": {"key": ("bond_code", "terms_version"), "parent": "bond_master"},
     "payment_ledger": {"enums": {"event_type": LEDGER_EVENTS}, "parent": "bond_master"},
+    "issuer_map": {"key": ("bond_code",)},
+    "news_classified": {"key": ("file_ref_id",)},
     "market_bond_month": {"key": ("bond_code", "month"), "enums": {"segment": SEGMENTS}},
 }
 
@@ -52,10 +54,11 @@ def _some(values, n=5):
 
 
 def table_errors(tables: dict) -> list[str]:
-    """Repeated keys, values no rule knows and bonds missing from the parent table, for {table name: DataFrame}."""
+    """Repeated keys, values no rule knows and bonds missing from the parent table, for {table name: DataFrame}: the
+    tables given are checked, each with its parent among them."""
     errors = []
-    for name, rule in TABLE_RULES.items():
-        df = tables[name]
+    for name, df in tables.items():
+        rule = TABLE_RULES[name]
         if "key" in rule:
             repeated = df.loc[df.duplicated(list(rule["key"])), list(rule["key"])]
             if len(repeated):

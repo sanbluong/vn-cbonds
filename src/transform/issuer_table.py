@@ -28,9 +28,6 @@ def add_new_companies(table, issuers, std_name, note):
     (table with a row for every issuer not yet in it, number of rows added). Rows already there are
     never changed; a new row gets std_name(issuer_id), a machine-made standard name, and no group."""
     table = pd.DataFrame(columns=COLUMNS) if table is None else table.copy()
-    for c in COLUMNS:
-        if c not in table.columns:
-            table[c] = ""
     have = set(table["issuer_id"])
     new = [{"issuer_id": i, "hnx_name": n, "company_name": std_name(i), "group_name": "", "note": note}
            for i, n in sorted(issuers.items()) if i not in have]
